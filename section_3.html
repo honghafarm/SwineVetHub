@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section III (Ch. 23–41) | Đấu Trường Thú Y</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 45%, #fef3c7 100%); min-height: 100vh; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.96) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-pop { animation: popIn 0.3s ease-out forwards; }
+    .btn-game { transition: all 0.15s ease; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+    .btn-game:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <header class="w-full max-w-4xl mx-auto px-4 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-700 shadow-sm transition">← Trang chủ</a>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Section III: Bệnh do Virus</h1>
+        <p class="text-xs text-slate-500 font-medium">Chương 23–41 • 95 Thẻ (5 thẻ/chương)</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-amber-600">⭐ <span id="global-score">0</span></div>
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-rose-500">🔥 <span id="global-streak">0</span></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col">
+    <section id="view-setup" class="animate-pop bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 text-center space-y-6">
+      <div>
+        <div class="text-5xl mb-2">🦠</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Bệnh do Virus</h2>
+        <p class="text-sm text-slate-500 mt-1">ASFV, CSFV, PRRSV, PCV2, PEDV, TGEV, FMDV, IAV-S, SVA và Pseudorabies.</p>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Số lượng thẻ mỗi lượt</div>
+        <div id="batch-options" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button onclick="startFlashcards()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">🃏</div>
+          <div class="font-bold text-lg">Lật Thẻ Học Tập</div>
+          <div class="text-violet-100 text-xs mt-1">Xem gợi ý, tự suy luận và lật thẻ xem đáp án chi tiết.</div>
+        </button>
+        <button onclick="startQuiz()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">⚡</div>
+          <div class="font-bold text-lg">Đấu Trí Trắc Nghiệm</div>
+          <div class="text-emerald-100 text-xs mt-1">Chọn đáp án đúng trong 4 lựa chọn để tích điểm về Trang chủ!</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-flashcard" class="hidden animate-pop flex flex-col items-center space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="fc-counter">Thẻ 1 / 95</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="fc-progress" class="h-full bg-gradient-to-r from-violet-400 to-purple-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="w-full perspective-1000 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="relative w-full min-h-[300px] sm:min-h-[320px] transform-style-3d">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-violet-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-600 bg-violet-50 px-3 py-1 rounded-full">Câu hỏi</span>
+              <span id="fc-ref-front" class="text-xs font-medium text-slate-400">Ch. 24</span>
+            </div>
+            <div id="fc-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs font-medium text-slate-400">💡 Gợi ý: <span id="fc-hint" class="italic"></span></div>
+          </div>
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-violet-400/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">Đáp án</span>
+              <span id="fc-ref-back" class="text-xs font-medium text-slate-400">Ch. 24</span>
+            </div>
+            <div id="fc-answer" class="text-base sm:text-lg font-bold text-emerald-300 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs text-slate-400">Chạm lại để xem mặt trước</div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full flex items-center justify-between gap-3">
+        <button onclick="prevCard()" class="btn-game flex-1 py-3 rounded-2xl bg-white border border-slate-200 font-bold text-slate-700">← Trước</button>
+        <button onclick="flipCard()" class="btn-game py-3 px-6 rounded-2xl bg-violet-500 text-white font-bold">Lật 🔄</button>
+        <button onclick="nextCard()" class="btn-game flex-1 py-3 rounded-2xl bg-teal-600 text-white font-bold">Tiếp →</button>
+      </div>
+    </section>
+
+    <section id="view-quiz" class="hidden animate-pop space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="qz-counter">Câu 1 / 5</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="qz-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Trắc nghiệm nhanh</span>
+          <span id="qz-ref" class="text-xs font-medium text-slate-400">Ch. 24</span>
+        </div>
+        <h3 id="qz-question" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+        <div id="qz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="qz-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+        <div class="flex justify-end">
+          <button id="qz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-game py-3 px-6 rounded-2xl bg-slate-900 text-white font-bold">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-result" class="hidden animate-pop max-w-md mx-auto w-full bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center space-y-5">
+      <div class="text-6xl">🏆</div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Hoàn Thành Lượt Học!</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Đúng</div>
+          <div id="res-correct" class="text-3xl font-extrabold text-emerald-600 mt-1">0/5</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+          <div class="text-xs font-bold text-amber-700 uppercase">Điểm cộng</div>
+          <div id="res-points" class="text-3xl font-extrabold text-amber-600 mt-1">+0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="startQuiz()" class="btn-game py-3 rounded-2xl bg-violet-600 text-white font-bold">Chơi lại lượt mới 🔄</button>
+        <a href="index.html" class="btn-game py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold">Về Trang chủ</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_SCORE = 'swine_vet_global_score';
+    const STORAGE_KEY_STREAK = 'swine_vet_global_streak';
+    // 95 thẻ: mỗi chương từ Ch. 23 đến Ch. 41 đúng 5 thẻ
+    const CARDS = [
+      // Ch. 23: Tổng quan & EMCV / Adenovirus (5 thẻ)
+      { ref: 'Ch. 23', q: 'Đặc điểm của virus Viêm não cơ tim (EMCV)', a: 'Họ Picornaviridae, chuột/gặm nhấm là ổ chứa tự nhiên; gây đột tử ở lợn con với các vệt hoại tử trắng ở cơ tim.', hint: 'Cần kiểm soát chuột chặt chẽ trong trại.' },
+      { ref: 'Ch. 23', q: 'Bệnh tích đại thể điển hình trên tim của lợn con chết do EMCV', a: 'Cơ tim có các ổ/vệt hoại tử màu trắng xám (chalky white foci) kèm tràn dịch xoang bao tim và phù phổi.', hint: 'Rất dễ nhầm với bệnh Tim dâu tằm.' },
+      { ref: 'Ch. 23', q: 'Triệu chứng sinh sản khi lợn nái mang thai nhiễm EMCV', a: 'Sẩy thai, thai khô (mummies), chết lưu và giảm số con sinh ra còn sống.', hint: 'Tương tự biểu hiện của Parvovirus hoặc PRRSV.' },
+      { ref: 'Ch. 23', q: 'Đặc điểm chung của Adenovirus ở lợn (Porcine Adenovirus)', a: 'DNA sợi kép không có màng bao; thường nhiễm dưới lâm sàng, đôi khi gây viêm ruột nhẹ hoặc viêm phổi kẽ.', hint: 'Chẩn đoán mô bệnh học thấy thể vùi trong nhân tế bào.' },
+      { ref: 'Ch. 23', q: 'Biện pháp phòng ngừa EMCV hiệu quả nhất tại trang trại', a: 'Diệt chuột và kiểm soát loài gặm nhấm, ngăn không cho chuột làm bẩn thức ăn và nguồn nước.', hint: 'Lợn thường nhiễm qua đường tiêu hóa từ phân/xác chuột.' },
+
+      // Ch. 24: African Swine Fever Virus - ASFV (5 thẻ)
+      { ref: 'Ch. 24', q: 'Virus Dịch tả lợn châu Phi (ASFV) thuộc họ nào và vật chất di truyền là gì?', a: 'Họ Asfarviridae, giống Asfivirus, DNA sợi kép (dsDNA) kích thước lớn (170–194 kb) có màng bao.', hint: 'Thành viên duy nhất của họ Asfarviridae.' },
+      { ref: 'Ch. 24', q: 'Bệnh tích đại thể kinh điển nhất của ASF thể cấp tính ở lách', a: 'Lách sưng rất to (gấp 3–6 lần bình thường), đen thẫm, bờ tù và rất dễ nát (splenomegaly).', hint: 'Khác với nhồi huyết rìa lách của CSF.' },
+      { ref: 'Ch. 24', q: 'Vector sinh học truyền virus ASFV tự nhiên', a: 'Ve mềm giống Ornithodoros.', hint: 'Có vai trò duy trì virus lâu dài ở lợn rừng châu Phi.' },
+      { ref: 'Ch. 24', q: 'Bệnh tích xuất huyết điển hình của ASF trên hạch bạch huyết', a: 'Hạch bạch huyết (đặc biệt hạch gan, hạch thận, hạch mạc treo) sưng to, xuất huyết đen thẫm như cục máu đông.', hint: 'Gọi là hạch "đá cẩm thạch" hoặc xuất huyết toàn phần.' },
+      { ref: 'Ch. 24', q: 'Độ bền vững của virus ASFV trong môi trường và sản phẩm thịt', a: 'Cực kỳ bền: sống nhiều tháng trong thịt đông lạnh, thịt ướp muối, máu khô và môi trường chuồng trại.', hint: 'Đòi hỏi an toàn sinh học cực kỳ nghiêm ngặt và không dùng thức ăn thừa chưa nấu chín.' },
+
+      // Ch. 25: Classical Swine Fever Virus - CSFV (5 thẻ)
+      { ref: 'Ch. 25', q: 'Virus Dịch tả lợn cổ điển (CSFV) thuộc họ nào?', a: 'Giống Pestivirus, họ Flaviviridae, RNA sợi đơn dương có màng bao.', hint: 'Cùng họ với virus tiêu chảy bò (BVDV).' },
+      { ref: 'Ch. 25', q: 'Bệnh tích kinh điển của CSF ở lách và ruột già', a: 'Nhồi huyết hình nêm ở rìa lách (splenic infarction) và loét hình cúc áo (button ulcers) ở manh tràng/van hồi manh tràng.', hint: 'Rất quan trọng để phân biệt định hướng với ASF.' },
+      { ref: 'Ch. 25', q: 'Bệnh tích xuất huyết đặc trưng của CSF trên thận và da', a: 'Thận nhợt nhạt có các đốm xuất huyết nhỏ li ti (turkey egg kidney) và xuất huyết điểm trên da tai, bụng.', hint: 'Bắt buộc làm PCR để phân biệt với ASF.' },
+      { ref: 'Ch. 25', q: 'Hậu quả khi lợn nái mang thai nhiễm CSFV độc lực thấp', a: 'Lợn con sinh ra có thể bị run rẩy bẩm sinh (congenital tremor) hoặc nhiễm virus mãn tính/dung nạp miễn dịch (carrier piglets).', hint: 'Lợn con bài thải virus liên tục dù không có kháng thể.' },
+      { ref: 'Ch. 25', q: 'Biểu hiện thần kinh thường gặp ở lợn mắc CSF thể cấp tính', a: 'Sốt cao 40.5–42 °C, ủ rũ chồng đống, đi loạng choạng, yếu hai chân sau và viêm kết mạc có ghèn.', hint: 'Tỷ lệ chết rất cao ở đàn chưa tiêm phòng.' },
+
+      // Ch. 26: Astrovirus & Sapovirus / Bocavirus (5 thẻ)
+      { ref: 'Ch. 26', q: 'Đặc điểm chung của Porcine Astrovirus (PAstV) trên lợn', a: 'RNA sợi đơn dương không màng bao; rất phổ biến trong phân lợn con, liên quan đến tiêu chảy nhẹ và đôi khi viêm não.', hint: 'Thường đồng nhiễm với Rotavirus hoặc E. coli.' },
+      { ref: 'Ch. 26', q: 'Vai trò của Porcine Sapovirus (PSaV) trong bệnh tiêu hóa', a: 'Thuộc họ Caliciviridae; gây viêm ruột tiêu chảy từ nhẹ đến trung bình ở lợn con theo mẹ và mới cai sữa.', hint: 'Bệnh tích là teo nhung mao ruột non nhẹ hơn so với PEDV.' },
+      { ref: 'Ch. 26', q: 'Tính chất của Porcine Bocavirus (PBoV)', a: 'Virus DNA sợi đơn không màng bao (họ Parvoviridae); thường tìm thấy trong đường hô hấp và tiêu hóa cùng các mầm bệnh khác.', hint: 'Vai trò gây bệnh nguyên phát vẫn đang được nghiên cứu.' },
+      { ref: 'Ch. 26', q: 'Khả năng tồn tại của Astrovirus và Sapovirus với chất sát trùng thông thường', a: 'Rất bền vững trong môi trường vì KHÔNG có màng bao lipid.', hint: 'Cần dùng chất sát trùng mạnh như NaOCl, gốc peroxygen hoặc formaldehyde.' },
+      { ref: 'Ch. 26', q: 'Chẩn đoán xác định Astrovirus và Sapovirus hiện nay chủ yếu dựa vào phương pháp nào?', a: 'RT-PCR hoặc giải trình tự gen (NGS) vì rất khó nuôi cấy trên tế bào.', hint: 'Cần loại trừ PEDV, TGEV, Rotavirus trước.' },
+
+      // Ch. 27: Circovirus - PCV2, PCV3, PCV4 (5 thẻ)
+      { ref: 'Ch. 27', q: 'Tiêu chuẩn vàng chẩn đoán khẳng định bệnh hệ thống do PCV2 (PCV2-SD/PMWS)', a: 'Triệu chứng lâm sàng + Bệnh tích mô bệnh học (suy giảm lympho) + Phát hiện lượng virus PCV2 cao tại tổn thương (IHC/ISH).', hint: 'Chỉ PCR dương tính là chưa đủ kết luận.' },
+      { ref: 'Ch. 27', q: 'Biểu hiện đặc trưng của hội chứng viêm da - bệnh thận do PCV2 (PDNS)', a: 'Các nốt xuất huyết/hoại tử đỏ tím ở da vùng sau (mông, đùi sau, tai) và thận sưng to nhợt nhạt có đốm xuất huyết.', hint: 'Liên quan đến lắng đọng phức hợp miễn dịch.' },
+      { ref: 'Ch. 27', q: 'Bệnh tích mô bệnh học kinh điển trong hạch bạch huyết của lợn mắc PCV2-SD', a: 'Suy giảm tế bào lympho, thâm nhiễm đại thực bào và có thể vùi nội bào tương ưa kiềm hình chùm nho (grape-like inclusions).', hint: 'Gây suy giảm miễn dịch nặng ở lợn cai sữa/thịt.' },
+      { ref: 'Ch. 27', q: 'Virus PCV3 khác PCV2 ở điểm lâm sàng nổi bật nào?', a: 'Thường liên quan đến rối loạn sinh sản (sẩy thai, thai khô, chết lưu) và hội chứng viêm đa cơ quan/PDNS.', hint: 'Thuộc chi Circovirus tương tự PCV2.' },
+      { ref: 'Ch. 27', q: 'Hiệu quả của vaccine phòng bệnh PCV2 trong chăn nuôi công nghiệp', a: 'Giảm mạnh tỷ lệ chết, cải thiện tăng trọng (ADG), giảm tải lượng virus huyết và đồng nhiễm vi khuẩn/virus.', hint: 'Một trong những vaccine thành công nhất lịch sử thú y lợn.' },
+
+      // Ch. 28: Coronaviruses - PEDV, TGEV, PRCV, PDCoV, SADS-CoV (5 thẻ)
+      { ref: 'Ch. 28', q: 'Dấu hiệu đặc trưng khi dịch PEDV bùng phát tại trại nái chưa có miễn dịch', a: 'Tiêu chảy nước, nôn mửa hàng loạt, tỷ lệ chết gần 80–100% ở lợn con dưới 7 ngày tuổi.', hint: 'Gây teo nhung mao ruột non cực nhanh.' },
+      { ref: 'Ch. 28', q: 'Mối quan hệ giữa virus hô hấp PRCV và virus tiêu chảy TGEV', a: 'PRCV là biến thể mất đoạn tự nhiên trên gen S của TGEV, chuyển hướng sang đường hô hấp và tạo kháng thể trung hòa chéo.', hint: 'Nhờ PRCV mà dịch TGE giảm mạnh ở nhiều quốc gia.' },
+      { ref: 'Ch. 28', q: 'Hai Coronavirus đường tiêu hóa mới nổi khác trên lợn ngoài PEDV và TGEV', a: 'Porcine Deltacoronavirus (PDCoV) và SADS-CoV (Swine Acute Diarrhea Syndrome Coronavirus).', hint: 'Cũng gây tiêu chảy cấp và nôn mửa ở lợn con.' },
+      { ref: 'Ch. 28', q: 'Tác nhân nào gây bệnh nôn mửa và suy kiệt (Vomiting and Wasting Disease - VWD) ở lợn con?', a: 'Porcine Hemagglutinating Encephalomyelitis Virus (PHEV) - thuộc nhóm Betacoronavirus.', hint: 'Gây viêm não và rối loạn thần kinh tiêu hóa.' },
+      { ref: 'Ch. 28', q: 'Cơ chế miễn dịch bảo vệ lợn con sơ sinh chống lại PEDV/TGEV', a: 'Miễn dịch thụ động qua sữa (lactogenic immunity) nhờ kháng thể IgA tiết từ lợn mẹ qua trục ruột - tuyến vú.', hint: 'Kháng thể IgG trong máu mẹ hầu như không bảo vệ được niêm mạc ruột con.' },
+
+      // Ch. 29: Poxviruses (Swinepox) (5 thẻ)
+      { ref: 'Ch. 29', q: 'Tác nhân virus gây bệnh Đậu lợn (Swinepox)', a: 'Suipoxvirus thuộc họ Poxviridae, là một trong những virus DNA lớn nhất.', hint: 'Chỉ gây bệnh đặc hiệu trên loài lợn.' },
+      { ref: 'Ch. 29', q: 'Đường truyền lây chính của bệnh Đậu lợn (Swinepox)', a: 'Truyền cơ học qua rận lợn (Haematopinus suis), ruồi cắn hoặc tiếp xúc trực tiếp qua vết xước da.', hint: 'Kiểm soát rận là biện pháp phòng bệnh then chốt.' },
+      { ref: 'Ch. 29', q: 'Tiến triển tổn thương da đặc trưng của bệnh Đậu lợn', a: 'Nốt đỏ → sẩn → mụn nước → mụn mủ → đóng vảy nâu tròn lõm ở giữa, thường ở bụng, mặt trong đùi và tai.', hint: 'Thường tự khỏi sau 2–4 tuần nếu không bội nhiễm.' },
+      { ref: 'Ch. 29', q: 'Lợn con mắc Đậu lợn bẩm sinh (congenital swinepox) do đâu?', a: 'Do lợn mẹ nhiễm virus trong thai kỳ truyền dọc qua nhau thai.', hint: 'Lợn con sinh ra có tổn thương đậu khắp cơ thể.' },
+      { ref: 'Ch. 29', q: 'Chẩn đoán phân biệt quan trọng của bệnh Đậu lợn ở lợn con', a: 'Bệnh ghẻ Sarcoptes, bệnh Lợn da dầu (Staphylococcus hyicus) và bệnh vảy nến hồng (Pityriasis rosea).', hint: 'Mô bệnh học thấy thể vùi nội bào tương ưa axit (Bollinger bodies).' },
+
+      // Ch. 30: Foot-and-Mouth Disease Virus - FMDV (5 thẻ)
+      { ref: 'Ch. 30', q: 'Virus Lở mồm long móng (FMDV) thuộc họ nào?', a: 'Giống Aphthovirus, họ Picornaviridae, RNA sợi đơn dương không màng bao.', hint: 'Mức độ lây lan cực kỳ nhanh qua đường không khí và tiếp xúc.' },
+      { ref: 'Ch. 30', q: 'Số lượng serotype của virus FMDV và ý nghĩa miễn dịch', a: '7 serotype (O, A, C, SAT1, SAT2, SAT3, Asia1) và KHÔNG bảo hộ chéo giữa các serotype.', hint: 'Vaccine phải khớp đúng serotype lưu hành.' },
+      { ref: 'Ch. 30', q: 'Vì sao lợn được gọi là "vật chủ khuếch đại" (amplifier host) của FMDV?', a: 'Lợn bài thải lượng virus qua đường hô hấp cao gấp hàng nghìn lần so với trâu bò hoặc cừu.', hint: 'Nguy cơ lây lan qua gió ở khoảng cách xa rất lớn.' },
+      { ref: 'Ch. 30', q: 'Triệu chứng đặc trưng ở lợn trưởng thành và lợn con khi nhiễm FMDV', a: 'Lợn lớn: mụn nước ở mõm, lưỡi, kẽ móng, long móng, đi khập khiễng; lợn con: có thể đột tử do viêm cơ tim (tiger heart).', hint: 'Không thể phân biệt bằng mắt thường với Senecavirus A.' },
+      { ref: 'Ch. 30', q: 'Hóa chất nào rất hiệu quả để sát trùng môi trường nhiễm FMDV?', a: 'Dung dịch có pH cực axit hoặc cực kiềm (như axit citric 0.2–2%, NaOH 2%, hoặc Na2CO3 4%).', hint: 'Virus FMD rất nhạy cảm với pH < 6 hoặc > 9.' },
+
+      // Ch. 31: Pseudorabies / Aujeszky's Disease - PRV (5 thẻ)
+      { ref: 'Ch. 31', q: 'Virus Giả dại (Pseudorabies / PRV / Aujeszky) thuộc họ nào?', a: 'Họ Herpesviridae (Suid alphaherpesvirus 1), virus DNA sợi kép có màng bao.', hint: 'Có khả năng nhiễm tiềm ẩn (latency) trong hạch thần kinh sinh ba.' },
+      { ref: 'Ch. 31', q: 'Chiến lược vaccine DIVA thanh toán bệnh Giả dại (PRV) thường xóa gen nào?', a: 'Gen gE (glycoprotein E), kết hợp xét nghiệm gE-ELISA.', hint: 'Phân biệt lợn tiêm phòng (gE âm) và lợn nhiễm thực địa (gE dương).' },
+      { ref: 'Ch. 31', q: 'Sự khác biệt triệu chứng PRV theo lứa tuổi lợn', a: 'Lợn con theo mẹ: thần kinh nặng, chết gần 100%; lợn thịt: bệnh hô hấp, sốt; lợn nái: sẩy thai, thai khô.', hint: 'Lợn càng nhỏ tỷ lệ tử vong càng cao.' },
+      { ref: 'Ch. 31', q: 'Biểu hiện điển hình ở chó, mèo hoặc trâu bò khi nhiễm PRV từ lợn', a: 'Ngứa dữ dội điên cuồng ("mad itch") và tử vong nhanh chóng do viêm não.', hint: 'Là vật chủ ngõ cụt (dead-end host) nên không truyền tiếp.' },
+      { ref: 'Ch. 31', q: 'Bệnh tích đại thể nhỏ thường thấy ở gan và lách lợn con chết do PRV', a: 'Các đốm hoại tử nhỏ màu trắng kích thước đầu kim (pinpoint white necrotic foci).', hint: 'Mô bệnh học thấy thể vùi trong nhân tế bào ưa axit.' },
+
+      // Ch. 32: Hepatitis E Virus - HEV (5 thẻ)
+      { ref: 'Ch. 32', q: 'Virus Viêm gan E (HEV) trên lợn có ý nghĩa gì đối với y tế công cộng?', a: 'Là bệnh lây truyền sang người (zoonosis) qua thịt/gan lợn chưa nấu chín kỹ; trên lợn hầu như không gây triệu chứng.', hint: 'Genotype 3 và 4 thường liên quan đến lợn.' },
+      { ref: 'Ch. 32', q: 'Phân loại và cấu trúc của virus HEV', a: 'Họ Hepeviridae, RNA sợi đơn dương không màng bao khi bài thải qua phân.', hint: 'Bền vững trong môi trường.' },
+      { ref: 'Ch. 32', q: 'Thời điểm lợn thường nhiễm HEV và bài thải virus nhiều nhất', a: 'Giai đoạn cai sữa và nuôi thịt (8–15 tuần tuổi) sau khi hết kháng thể mẹ truyền.', hint: 'Tỷ lệ nhiễm giảm dần khi lợn đến tuổi xuất chuồng.' },
+      { ref: 'Ch. 32', q: 'Cơ quan nội tạng của lợn chứa tải lượng virus HEV cao nhất', a: 'Gan (làm gan lợn tái/chưa chín là nguồn lây chính sang người).', hint: 'Nấu chín ở nhiệt độ ≥ 71 °C trong 20 phút giúp bất hoạt virus.' },
+      { ref: 'Ch. 32', q: 'Tổn thương vi thể có thể gặp trên gan lợn nhiễm HEV', a: 'Viêm gan lympho - tương bào nhẹ đến trung bình và hoại tử tế bào gan rải rác.', hint: 'Thường không thấy bệnh tích đại thể rõ rệt.' },
+
+      // Ch. 33: Influenza A Virus in Swine - IAV-S (5 thẻ)
+      { ref: 'Ch. 33', q: 'Vì sao lợn được coi là "bình trộn" (mixing vessel) của virus Cúm A?', a: 'Biểu mô hô hấp lợn có cả thụ thể axit sialic α2,3 (cúm gia cầm) và α2,6 (cúm người).', hint: 'Cho phép tái tổ hợp gen (reassortment) khi đồng nhiễm.' },
+      { ref: 'Ch. 33', q: '3 phân nhóm (subtypes) virus Cúm A lưu hành phổ biến nhất trên lợn', a: 'H1N1, H1N2 và H3N2.', hint: 'Thường gây bùng phát ho ồ ạt, sốt cao nhưng tỷ lệ chết thấp.' },
+      { ref: 'Ch. 33', q: 'Triệu chứng lâm sàng điển hình của đợt bùng phát Cúm lợn cấp tính', a: 'Khởi phát đột ngột, tỷ lệ mắc cao gần 100%, sốt cao, bỏ ăn, ho khan "sủa" (barking cough) và khó thở; hồi phục sau 5–7 ngày.', hint: 'Thiệt hại lớn nhất khi đồng nhiễm với PRRSV hoặc vi khuẩn.' },
+      { ref: 'Ch. 33', q: 'Mẫu bệnh phẩm và thời điểm lấy mẫu tốt nhất để phát hiện IAV-S bằng PCR', a: 'Gạc ngoáy mũi (nasal swab) ở lợn đang sốt trong 3–5 ngày đầu, hoặc dịch miệng (oral fluid).', hint: 'Virus bài thải rất nhanh và ngắn hạn.' },
+      { ref: 'Ch. 33', q: 'Cơ chế giúp virus Cúm A biến đổi liên tục (drift & shift)', a: 'Antigenic drift (đột biến điểm nhỏ) và Antigenic shift (tái tổ hợp phân đoạn gen RNA giữa các chủng).', hint: 'Hệ gen gồm 8 phân đoạn RNA riêng biệt.' },
+
+      // Ch. 34: Paramyxoviruses & Rubulavirus (5 thẻ)
+      { ref: 'Ch. 34', q: 'Virus Menangle (Menangle virus) gây hội chứng bệnh gì trên lợn?', a: 'Rối loạn sinh sản (thai khô, chết lưu, dị tật não/xương ở lợn con) và có khả năng lây sang người.', hint: 'Ổ chứa tự nhiên là dơi ăn quả (fruit bats).' },
+      { ref: 'Ch. 34', q: 'Virus mắt xanh (Blue Eye Disease - Porcine Rubulavirus) gây biểu hiện gì?', a: 'Viêm não, đục giác mạc ("mắt xanh"), rối loạn sinh sản và viêm tinh hoàn ở đực giống.', hint: 'Lưu hành chủ yếu ở Mexico.' },
+      { ref: 'Ch. 34', q: 'Vai trò của virus Nipah trên lợn và sức khỏe cộng đồng', a: 'Lợn là vật chủ trung gian khuếch đại gây bệnh hô hấp/thần kinh ("barking pig syndrome"), lây sang người gây viêm não tỷ lệ tử vong rất cao.', hint: 'Ổ chứa tự nhiên là dơi ăn quả Pteropus.' },
+      { ref: 'Ch. 34', q: 'Đường lây truyền chính từ dơi ăn quả sang trang trại lợn đối với virus Nipah/Menangle', a: 'Dơi thải virus qua nước bọt/nước tiểu/phân vào trái cây rơi xuống chuồng lợn.', hint: 'Tránh trồng cây ăn quả sát khu chuồng nuôi.' },
+      { ref: 'Ch. 34', q: 'Đặc điểm phân loại của virus Nipah, Menangle và Blue Eye Disease', a: 'Đều thuộc họ Paramyxoviridae (virus RNA sợi đơn âm có màng bao).', hint: 'Dễ bị tiêu diệt bởi các chất sát trùng thông thường.' },
+
+      // Ch. 35: Porcine Parvovirus - PPV (5 thẻ)
+      { ref: 'Ch. 35', q: 'Hội chứng SMEDI do Porcine Parvovirus (PPV) gây ra là viết tắt của từ gì?', a: 'Stillbirth (thai lưu), Mummification (khô thai), Embryonic Death (chết phôi), Infertility (vô sinh).', hint: 'Điển hình ở lợn nái tơ chưa có miễn dịch.' },
+      { ref: 'Ch. 35', q: 'Vì sao lợn nái tơ (gilts) dễ bị PPV gây hại hơn nái rạ?', a: 'Vì nái rạ thường đã có miễn dịch tự nhiên hoặc qua tiêm phòng; nái tơ dễ nhiễm đúng giai đoạn đầu mang thai.', hint: 'Lợn nái thường không sốt hay bỏ ăn khi nhiễm PPV.' },
+      { ref: 'Ch. 35', q: 'Độ bền vững của virus PPV trong môi trường chuồng trại', a: 'Cực kỳ bền (DNA sợi đơn không màng bao), sống hàng tháng ngoài môi trường và kháng nhiều chất sát trùng.', hint: 'Tiêm phòng cho nái tơ trước phối là biện pháp kiểm soát bắt buộc.' },
+      { ref: 'Ch. 35', q: 'Hậu quả lên thai nếu nái nhiễm PPV trước ngày 35 vs sau ngày 35 của thai kỳ', a: 'Trước ngày 35: phôi chết bị tái hấp thu (số con giảm); từ ngày 35–70: thai hóa khô (mummies).', hint: 'Sau ngày 70 thai đã có khả năng tự tạo kháng thể.' },
+      { ref: 'Ch. 35', q: 'Mẫu bệnh phẩm tốt nhất gửi làm PCR chẩn đoán PPV', a: 'Mô/dịch từ thai khô (mummy) có chiều dài khoảng <16 cm.', hint: 'Cần phối hợp loại trừ PRRSV và Leptospira.' },
+
+      // Ch. 36: Japanese Encephalitis Virus - JEV (5 thẻ)
+      { ref: 'Ch. 36', q: 'Vector truyền virus Viêm não Nhật Bản (JEV) và vai trò của lợn', a: 'Muỗi Culex (đặc biệt C. tritaeniorhynchus); lợn là vật chủ khuếch đại chính (amplifying host).', hint: 'Là bệnh lây truyền sang người (zoonosis).' },
+      { ref: 'Ch. 36', q: 'Triệu chứng chính của JEV trên lợn nái mang thai và đực giống', a: 'Nái: sẩy thai, thai khô, chết lưu, dị tật não; Đực giống: viêm tinh hoàn, sưng nóng đau và giảm chất lượng tinh dịch.', hint: 'Thường bùng phát theo mùa mưa/mùa muỗi.' },
+      { ref: 'Ch. 36', q: 'Phân loại của virus JEV', a: 'Giống Orthoflavivirus, họ Flaviviridae (RNA sợi đơn dương có màng bao).', hint: 'Cùng họ với virus sốt xuất huyết và CSFV.' },
+      { ref: 'Ch. 36', q: 'Hai biện pháp kiểm soát JEV quan trọng nhất trên trại lợn giống', a: 'Tiêm vaccine phòng JEV cho nái tơ/đực giống trước mùa muỗi và kiểm soát muỗi (phun thuốc, khơi thông cống rãnh).', hint: 'Giảm nguy cơ truyền lây sang người sống gần trại.' },
+      { ref: 'Ch. 36', q: 'Lợn thịt nhiễm JEV thường có biểu hiện lâm sàng gì?', a: 'Thường nhiễm không triệu chứng (hoặc sốt nhẹ thoáng qua) nhưng vẫn tạo nồng độ virus huyết cao lây cho muỗi.', hint: 'Đây là lý do lợn đóng vai trò vật chủ khuếch đại.' },
+
+      // Ch. 37: PRRSV (5 thẻ)
+      { ref: 'Ch. 37', q: 'Thụ thể tế bào bắt buộc giúp virus PRRSV xâm nhập đại thực bào lợn', a: 'CD163.', hint: 'Lợn chỉnh sửa gen loại bỏ chức năng CD163 hoàn toàn kháng PRRSV.' },
+      { ref: 'Ch. 37', q: 'Hai loài/kiểu gen chính của virus PRRSV là gì?', a: 'PRRSV-1 (chủng Châu Âu) và PRRSV-2 (chủng Bắc Mỹ).', hint: 'Đột biến rất nhanh do RNA polymerase không có chức năng sửa lỗi.' },
+      { ref: 'Ch. 37', q: 'Mẫu bệnh phẩm nhạy nhất để phát hiện PRRSV sớm ở trại nái', a: 'Dịch xử lý (processing fluid) ở lợn con 3–5 ngày tuổi và dịch lưỡi (tongue tip fluid) ở lợn chết.', hint: 'Mẫu gộp tiết kiệm chi phí xét nghiệm.' },
+      { ref: 'Ch. 37', q: 'Hai hội chứng lâm sàng chính của PRRSV trên lợn nái và lợn con/thịt', a: 'Nái: sẩy thai cuối kỳ (late-term abortion), thai chết lưu/yếu; Con/thịt: viêm phổi kẽ nặng, dễ bội nhiễm vi khuẩn (PRDC).', hint: 'Tên đầy đủ: Hội chứng rối loạn sinh sản và hô hấp ở lợn.' },
+      { ref: 'Ch. 37', q: 'Chiến lược thanh toán hoặc ổn định PRRSV tại trại nái (Load-Close-Expose)', a: 'Nhập đủ hậu bị (load) → đóng cửa đàn không nhập thêm 6–9 tháng (close) → gây nhiễm/tiêm phòng đồng bộ (expose) để cắt đứt vòng lưu hành virus.', hint: 'Kết hợp giám sát định kỳ cho tới khi lợn cai sữa âm tính.' },
+
+      // Ch. 38: Rotaviruses (5 thẻ)
+      { ref: 'Ch. 38', q: 'Đặc điểm cấu trúc của Rotavirus ở lợn', a: 'Họ Sedoreoviridae, RNA sợi kép (dsRNA) gồm 11 phân đoạn, không có màng bao.', hint: 'Rất bền vững trong môi trường chuồng nuôi.' },
+      { ref: 'Ch. 38', q: 'Các nhóm (groups) Rotavirus phổ biến nhất gây tiêu chảy ở lợn', a: 'Nhóm A (phổ biến nhất), nhóm B và nhóm C (thường nặng ở lợn sơ sinh).', hint: 'Không bảo hộ chéo tốt giữa các nhóm A, B, C.' },
+      { ref: 'Ch. 38', q: 'Nhóm tuổi lợn thường mắc bệnh tiêu chảy do Rotavirus', a: 'Lợn con theo mẹ (1–3 tuần tuổi) và ngay sau cai sữa (3–6 tuần tuổi).', hint: 'Tiêu chảy phân lỏng vàng/xám, tỷ lệ chết thấp hơn PEDV.' },
+      { ref: 'Ch. 38', q: 'Cơ chế gây tiêu chảy của Rotavirus', a: 'Phá hủy tế bào biểu mô ruột non làm teo nhung mao, giảm men lactase dẫn đến tiêu chảy thẩm thấu do không tiêu hóa được lactose.', hint: 'Bội nhiễm E. coli sẽ làm bệnh nặng hơn nhiều.' },
+      { ref: 'Ch. 38', q: 'Biện pháp phòng bệnh Rotavirus ở lợn con', a: 'Đảm bảo vệ sinh sát trùng (dùng chất sát trùng mạnh), giữ ấm, cho bú đủ sữa non và tiêm phòng/gây miễn dịch nái trước đẻ.', hint: 'Kháng thể IgA trong sữa mẹ giúp giảm mức độ nặng.' },
+
+      // Ch. 39: Torque Teno Sus Virus - TTSuV & Pestivirus không điển hình (APPV) (5 thẻ)
+      { ref: 'Ch. 39', q: 'Virus Atypical Porcine Pestivirus (APPV) gây ra hội chứng lâm sàng gì?', a: 'Hội chứng run rẩy bẩm sinh (Congenital tremor type A-II) ở lợn con sơ sinh.', hint: 'Còn gọi là "dancing pigs" (lợn nhảy múa).' },
+      { ref: 'Ch. 39', q: 'Cơ chế gây run rẩy bẩm sinh của APPV trên hệ thần kinh lợn con', a: 'Gây giảm sản bao myelin (hypomyelination) ở não và tủy sống.', hint: 'Triệu chứng thường giảm khi lợn con ngủ và biến mất sau vài tuần nếu bú được.' },
+      { ref: 'Ch. 39', q: 'Tỷ lệ chết ở lợn con mắc APPV chủ yếu do nguyên nhân gì?', a: 'Chết đói, hạ đường huyết hoặc bị nái đè do run rẩy không tự tìm bú được.', hint: 'Chăm sóc hỗ trợ và giữ ấm giúp tăng tỷ lệ sống đáng kể.' },
+      { ref: 'Ch. 39', q: 'Đặc điểm của virus TTSuV (Torque Teno Sus Virus)', a: 'DNA vòng sợi đơn rất nhỏ, phân bố toàn cầu ở hầu hết lợn khỏe mạnh.', hint: 'Không phải tác nhân gây bệnh nguyên phát nhưng có thể đi kèm PCV2.' },
+      { ref: 'Ch. 39', q: 'Mẫu bệnh phẩm tốt nhất để phát hiện APPV bằng PCR', a: 'Mô tiểu não/tủy sống, huyết thanh hoặc dịch xử lý (processing fluid) từ lợn con run rẩy.', hint: 'Virus cũng có thể phát hiện trong tinh dịch đực giống.' },
+
+      // Ch. 40: Vesicular Viruses - SVA, SVDV, VSV (5 thẻ)
+      { ref: 'Ch. 40', q: 'Vì sao Senecavirus A (SVA) là chẩn đoán phân biệt cực kỳ quan trọng của FMD?', a: 'Gây mụn nước ở mõm, vành móng và kẽ móng giống hệt FMDV, bắt buộc phải PCR để loại trừ.', hint: 'Thuộc họ Picornaviridae.' },
+      { ref: 'Ch. 40', q: 'Bệnh mụn nước ở lợn (Swine Vesicular Disease - SVDV) có gì đáng lưu ý?', a: 'Là bệnh phải khai báo quốc tế (OIE/WOAH), gây mụn nước không thể phân biệt bằng mắt với FMDV.', hint: 'Thuộc giống Enterovirus (họ Picornaviridae).' },
+      { ref: 'Ch. 40', q: 'Virus Viêm miệng mụn nước (Vesicular Stomatitis - VSV) lây truyền qua đâu?', a: 'Côn trùng hút máu (ruồi đen, muỗi cát) và tiếp xúc trực tiếp; có thể lây cho cả ngựa và trâu bò.', hint: 'Ngựa nhạy cảm với VSV nhưng KHÔNG mắc FMDV.' },
+      { ref: 'Ch. 40', q: 'Hành động ĐẦU TIÊN của bác sĩ thú y khi phát hiện lợn có mụn nước ở mõm/móng?', a: 'Coi như nghi ngờ FMD, lập tức cách ly/ngừng vận chuyển và báo cơ quan thú y để lấy mẫu PCR phân biệt.', hint: 'Tuyệt đối không chủ quan tự kết luận là SVA.' },
+      { ref: 'Ch. 40', q: 'Tỷ lệ chết ở lợn con sơ sinh khi trại bùng phát dịch SVA (ETNL)', a: 'Có thể tăng tỷ lệ chết ngắn hạn ở lợn con 1–7 ngày tuổi (tiêu chảy, suy nhược) trong 1–2 tuần đầu của ổ dịch.', hint: 'Hiện tượng tử vong sơ sinh thoáng qua (Epidemic Transient Neonatal Losses).' },
+
+      // Ch. 41: Teschovirus, Sapelovirus & Astrovirus thần kinh (5 thẻ)
+      { ref: 'Ch. 41', q: 'Teschovirus và Sapelovirus trên lợn chủ yếu gây tổn thương hệ cơ quan nào?', a: 'Hệ thần kinh trung ương (viêm não tủy, liệt chân sau, mất điều hòa vận động).', hint: 'Còn gọi là bệnh Teschen (thể nặng) hoặc Talfan (thể nhẹ).' },
+      { ref: 'Ch. 41', q: 'Phân loại của Porcine Teschovirus (PTV) và Sapelovirus (PSV)', a: 'Đều thuộc họ Picornaviridae, RNA sợi đơn dương không màng bao.', hint: 'Lây truyền chủ yếu qua đường phân - miệng.' },
+      { ref: 'Ch. 41', q: 'Bệnh tích đại thể khi mổ khám lợn chết do Teschovirus/Sapelovirus', a: 'Hầu như KHÔNG có bệnh tích đại thể rõ rệt trên não hoặc tủy sống.', hint: 'Phải dựa vào mô bệnh học và PCR.' },
+      { ref: 'Ch. 41', q: 'Bệnh tích vi thể đặc trưng trong não và tủy sống do Teschovirus', a: 'Viêm não tủy không mủ (non-suppurative encephalomyelitis) với tế bào lympho bao quanh mạch máu.', hint: 'Chẩn đoán phân biệt với PRV và S. suis.' },
+      { ref: 'Ch. 41', q: 'Chiến lược kiểm soát chính đối với các bệnh thần kinh do Teschovirus/Sapelovirus', a: 'Nâng cao vệ sinh sát trùng môi trường, cách ly lợn bệnh và đảm bảo lợn con bú đủ sữa non.', hint: 'Không có thuốc điều trị đặc hiệu.' }
+    ];
+
+    let batchSize = 5, sessionCards = [], currentIndex = 0, isFlipped = false, quizAnswered = false, quizCorrect = 0, quizPoints = 0;
+    function getScore() { return parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || '0', 10); }
+    function getStreak() { return parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || '0', 10); }
+    function saveStats(score, streak) {
+      localStorage.setItem(STORAGE_KEY_SCORE, String(score)); localStorage.setItem(STORAGE_KEY_STREAK, String(streak));
+      document.getElementById('global-score').textContent = score; document.getElementById('global-streak').textContent = streak;
+    }
+    function shuffle(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+    function showView(id) { ['setup','flashcard','quiz','result'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== id)); }
+    function renderBatchOptions() {
+      const presets = [5, 10, 15, 20, CARDS.length];
+      document.getElementById('batch-options').innerHTML = presets.map(size => {
+        const label = size === CARDS.length ? `Tất cả (${size} thẻ)` : `${size} thẻ`;
+        const active = batchSize === size;
+        return `<button onclick="setBatchSize(${size})" class="px-4 py-2 rounded-xl text-sm font-bold border transition ${active ? 'bg-violet-600 text-white border-violet-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-violet-400'}">${label}</button>`;
+      }).join('');
+    }
+    function setBatchSize(size) { batchSize = size; renderBatchOptions(); }
+    function prepareSession() { sessionCards = shuffle(CARDS).slice(0, batchSize); currentIndex = 0; }
+    function startFlashcards() { prepareSession(); renderFlashcard(); showView('flashcard'); }
+    function renderFlashcard() {
+      const c = sessionCards[currentIndex];
+      document.getElementById('fc-counter').textContent = `Thẻ ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('fc-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('fc-ref-front').textContent = c.ref; document.getElementById('fc-ref-back').textContent = c.ref;
+      document.getElementById('fc-question').textContent = c.q; document.getElementById('fc-hint').textContent = c.hint; document.getElementById('fc-answer').textContent = c.a;
+      isFlipped = false; document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+    function flipCard() { isFlipped = !isFlipped; document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isFlipped); }
+    function nextCard() { currentIndex = (currentIndex + 1) % sessionCards.length; renderFlashcard(); }
+    function prevCard() { currentIndex = (currentIndex - 1 + sessionCards.length) % sessionCards.length; renderFlashcard(); }
+    function startQuiz() { prepareSession(); quizCorrect = 0; quizPoints = 0; renderQuiz(); showView('quiz'); }
+    function renderQuiz() {
+      quizAnswered = false; const c = sessionCards[currentIndex];
+      document.getElementById('qz-counter').textContent = `Câu ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('qz-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('qz-ref').textContent = c.ref; document.getElementById('qz-question').textContent = c.q;
+      const distractors = shuffle(CARDS.filter(x => x.a !== c.a)).slice(0, 3).map(x => x.a);
+      const opts = shuffle([c.a, ...distractors]);
+      document.getElementById('qz-options').innerHTML = opts.map((opt, idx) => `<button onclick="answerQuiz(this)" data-correct="${opt === c.a}" class="qz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white hover:border-violet-400 transition flex items-start gap-3 text-sm sm:text-base font-medium"><span class="w-7 h-7 shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">${['A','B','C','D'][idx]}</span><span>${opt}</span></button>`).join('');
+      document.getElementById('qz-feedback').classList.add('hidden'); document.getElementById('qz-next-btn').classList.add('hidden');
+    }
+    function answerQuiz(btn) {
+      if (quizAnswered) return; quizAnswered = true;
+      const isRight = btn.getAttribute('data-correct') === 'true'; let score = getScore(), streak = getStreak();
+      document.querySelectorAll('.qz-opt').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-correct') === 'true') b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else if (b === btn && !isRight) b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else b.classList.add('opacity-50');
+      });
+      const fb = document.getElementById('qz-feedback');
+      if (isRight) { streak += 1; const pts = 10 + Math.min(streak * 2, 10); score += pts; quizCorrect += 1; quizPoints += pts; fb.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold'; fb.textContent = `✅ Chính xác! (+${pts} điểm)`; }
+      else { streak = 0; fb.className = 'rounded-2xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900 font-semibold'; fb.textContent = '❌ Chưa chính xác! Hãy xem đáp án màu xanh nhé.'; }
+      fb.classList.remove('hidden'); saveStats(score, streak);
+      const nextBtn = document.getElementById('qz-next-btn'); nextBtn.textContent = (currentIndex + 1 === sessionCards.length) ? 'Xem kết quả 🏆' : 'Câu tiếp theo →'; nextBtn.classList.remove('hidden');
+    }
+    function nextQuizQuestion() {
+      if (currentIndex + 1 < sessionCards.length) { currentIndex += 1; renderQuiz(); }
+      else { document.getElementById('res-correct').textContent = `${quizCorrect}/${sessionCards.length}`; document.getElementById('res-points').textContent = `+${quizPoints}`; showView('result'); }
+    }
+    window.addEventListener('DOMContentLoaded', () => { saveStats(getScore(), getStreak()); renderBatchOptions(); });
+  </script>
+</body>
+</html>

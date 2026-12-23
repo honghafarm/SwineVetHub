@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section II (Ch. 14–22) | Đấu Trường Thú Y</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 45%, #fef3c7 100%); min-height: 100vh; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.96) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-pop { animation: popIn 0.3s ease-out forwards; }
+    .btn-game { transition: all 0.15s ease; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+    .btn-game:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <header class="w-full max-w-4xl mx-auto px-4 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-700 shadow-sm transition">← Trang chủ</a>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Section II: Hệ cơ quan & Bệnh lý học</h1>
+        <p class="text-xs text-slate-500 font-medium">Chương 14–22 • 45 Thẻ (5 thẻ/chương)</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-amber-600">⭐ <span id="global-score">0</span></div>
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-rose-500">🔥 <span id="global-streak">0</span></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col">
+    <section id="view-setup" class="animate-pop bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 text-center space-y-6">
+      <div>
+        <div class="text-5xl mb-2">🫀</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Hệ cơ quan & Bệnh lý học</h2>
+        <p class="text-sm text-slate-500 mt-1">Tim mạch, tiêu hóa, miễn dịch, da, thần kinh, hô hấp và sinh sản.</p>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Số lượng thẻ mỗi lượt</div>
+        <div id="batch-options" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button onclick="startFlashcards()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">🃏</div>
+          <div class="font-bold text-lg">Lật Thẻ Học Tập</div>
+          <div class="text-rose-100 text-xs mt-1">Xem gợi ý, tự suy luận và lật thẻ xem đáp án chi tiết.</div>
+        </button>
+        <button onclick="startQuiz()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">⚡</div>
+          <div class="font-bold text-lg">Đấu Trí Trắc Nghiệm</div>
+          <div class="text-emerald-100 text-xs mt-1">Chọn đáp án đúng trong 4 lựa chọn để tích điểm về Trang chủ!</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-flashcard" class="hidden animate-pop flex flex-col items-center space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="fc-counter">Thẻ 1 / 45</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="fc-progress" class="h-full bg-gradient-to-r from-rose-400 to-pink-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="w-full perspective-1000 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="relative w-full min-h-[300px] sm:min-h-[320px] transform-style-3d">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-rose-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">Câu hỏi</span>
+              <span id="fc-ref-front" class="text-xs font-medium text-slate-400">Ch. 14</span>
+            </div>
+            <div id="fc-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs font-medium text-slate-400">💡 Gợi ý: <span id="fc-hint" class="italic"></span></div>
+          </div>
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-rose-400/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">Đáp án</span>
+              <span id="fc-ref-back" class="text-xs font-medium text-slate-400">Ch. 14</span>
+            </div>
+            <div id="fc-answer" class="text-base sm:text-lg font-bold text-emerald-300 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs text-slate-400">Chạm lại để xem mặt trước</div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full flex items-center justify-between gap-3">
+        <button onclick="prevCard()" class="btn-game flex-1 py-3 rounded-2xl bg-white border border-slate-200 font-bold text-slate-700">← Trước</button>
+        <button onclick="flipCard()" class="btn-game py-3 px-6 rounded-2xl bg-rose-500 text-white font-bold">Lật 🔄</button>
+        <button onclick="nextCard()" class="btn-game flex-1 py-3 rounded-2xl bg-teal-600 text-white font-bold">Tiếp →</button>
+      </div>
+    </section>
+
+    <section id="view-quiz" class="hidden animate-pop space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="qz-counter">Câu 1 / 5</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="qz-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Trắc nghiệm nhanh</span>
+          <span id="qz-ref" class="text-xs font-medium text-slate-400">Ch. 14</span>
+        </div>
+        <h3 id="qz-question" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+        <div id="qz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="qz-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+        <div class="flex justify-end">
+          <button id="qz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-game py-3 px-6 rounded-2xl bg-slate-900 text-white font-bold">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-result" class="hidden animate-pop max-w-md mx-auto w-full bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center space-y-5">
+      <div class="text-6xl">🏆</div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Hoàn Thành Lượt Học!</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Đúng</div>
+          <div id="res-correct" class="text-3xl font-extrabold text-emerald-600 mt-1">0/5</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+          <div class="text-xs font-bold text-amber-700 uppercase">Điểm cộng</div>
+          <div id="res-points" class="text-3xl font-extrabold text-amber-600 mt-1">+0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="startQuiz()" class="btn-game py-3 rounded-2xl bg-rose-600 text-white font-bold">Chơi lại lượt mới 🔄</button>
+        <a href="index.html" class="btn-game py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold">Về Trang chủ</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_SCORE = 'swine_vet_global_score';
+    const STORAGE_KEY_STREAK = 'swine_vet_global_streak';
+    // 45 thẻ: mỗi chương từ Ch. 14 đến Ch. 22 đúng 5 thẻ
+    const CARDS = [
+      // Ch. 14: Hệ Tim mạch (5 thẻ)
+      { ref: 'Ch. 14', q: 'Bệnh "Tim dâu tằm" (Mulberry Heart Disease) ở lợn con 3–10 tuần tuổi liên quan đến thiếu hụt chất gì?', a: 'Vitamin E và/hoặc Selen (Se), gây bệnh vi mạch dinh dưỡng và xuất huyết cơ tim.', hint: 'Chất chống oxy hóa quan trọng bảo vệ màng tế bào.' },
+      { ref: 'Ch. 14', q: 'Viêm nội tâm mạc sùi (vegetative endocarditis) dạng "súp lơ" ở van tim lợn thường do vi khuẩn nào?', a: 'Erysipelothrix rhusiopathiae hoặc Streptococcus suis.', hint: 'Thường là biến chứng mạn tính của bệnh Đóng dấu lợn.' },
+      { ref: 'Ch. 14', q: 'Viêm ngoại tâm mạc tơ huyết ("tim áo giáp") ở lợn cai sữa thường gặp nhất trong bệnh nào?', a: 'Bệnh Glässer (Glaesserella parasuis), Mycoplasma hyorhinis hoặc Streptococcus suis.', hint: 'Tổn thương đặc trưng của viêm đa thanh dịch.' },
+      { ref: 'Ch. 14', q: 'Nguyên nhân chính gây xuất huyết thành mảng hoặc điểm ở cơ tim kèm hoại tử trắng ở lợn con đột tử?', a: 'Nhiễm virus Viêm não cơ tim (EMCV) do chuột truyền bệnh.', hint: 'Cần kiểm soát loài gặm nhấm quanh trại.' },
+      { ref: 'Ch. 14', q: 'Hiện tượng tràn dịch xoang bao tim (hydropericardium) trong suốt ở lợn con gợi ý nhóm nguyên nhân nào?', a: 'Thiếu máu thiếu sắt nặng, giảm protein máu, suy tim hoặc nhiễm độc Fumonisin B1.', hint: 'Dịch thấm không có tơ huyết hay mủ.' },
+
+      // Ch. 15: Hệ Tiêu hóa (5 thẻ)
+      { ref: 'Ch. 15', q: 'Vùng nào của dạ dày lợn thường xảy ra loét (gastric ulceration) nhất khi thức ăn nghiền quá mịn?', a: 'Vùng không tuyến thực quản (Pars esophagea).', hint: 'Vùng niêm mạc trắng, không có tuyến tiết chất nhầy bảo vệ.' },
+      { ref: 'Ch. 15', q: 'Cơ chế gây tiêu chảy thẩm thấu (malabsorptive/osmotic diarrhea) do virus như PEDV, TGEV, Rotavirus', a: 'Virus phá hủy tế bào biểu mô đỉnh nhung mao ruột non gây teo nhung mao, giảm hấp thu nước và chất dinh dưỡng.', hint: 'Khác với tiêu chảy xuất tiết do độc tố vi khuẩn E. coli.' },
+      { ref: 'Ch. 15', q: 'Bệnh xoắn ruột/hội chứng xuất huyết ruột (Hemorrhagic Bowel Syndrome - HBS) ở lợn thịt', a: 'Thường do xoắn mạc treo ruột (mesenteric torsion/volvulus), khiến ruột căng phồng chứa đầy máu và lợn đột tử.', hint: 'Thường gặp ở lợn thịt lớn, bụng chướng to đột ngột.' },
+      { ref: 'Ch. 15', q: 'Tổn thương "vườn rau" hay niêm mạc hồi tràng dày lên gấp nếp giống vòi tưới (hose-pipe ileum) do tác nhân nào?', a: 'Lawsonia intracellularis (bệnh Viêm hồi tràng tăng sinh - PPE).', hint: 'Vi khuẩn nội bào bắt buộc.' },
+      { ref: 'Ch. 15', q: 'Cơ chế gây tiêu chảy xuất tiết (secretory diarrhea) ở lợn con do E. coli sinh độc tố ruột (ETEC)', a: 'Độc tố nhiệt bền/không bền (ST/LT) kích thích tế bào ruột tiết ồ ạt ion Cl- và nước vào lòng ruột dù nhung mao ít bị phá hủy.', hint: 'Phân rất lỏng như nước, dễ gây mất nước nhanh.' },
+
+      // Ch. 16: Hệ Miễn dịch & Huyết học (5 thẻ)
+      { ref: 'Ch. 16', q: 'Lớp kháng thể nào chiếm ưu thế trong huyết thanh và sữa non (colostrum) lợn nái?', a: 'IgG (chiếm >80% trong sữa non và huyết thanh).', hint: 'Kháng thể giúp bảo hộ toàn thân cho lợn sơ sinh trong những tuần đầu.' },
+      { ref: 'Ch. 16', q: 'Lớp kháng thể nào chiếm ưu thế trong sữa thường và trên bề mặt niêm mạc ruột/hô hấp?', a: 'IgA tiết (Secretory IgA) thông qua trục ruột - tuyến vú.', hint: 'Quan trọng nhất để bảo vệ lợn con chống lại PEDV và TGEV.' },
+      { ref: 'Ch. 16', q: 'Vì sao lợn con sơ sinh bắt buộc phải bú sữa non trong 24 giờ đầu?', a: 'Nhau thai lợn có cấu trúc biểu mô - màng đệm (epitheliochorial 6 lớp) ngăn hoàn toàn kháng thể mẹ đi qua bào thai.', hint: 'Sau 24–36 giờ ruột sẽ đóng (gut closure) không hấp thu IgG nguyên vẹn nữa.' },
+      { ref: 'Ch. 16', q: 'Tế bào miễn dịch nào là mục tiêu tấn công chính của virus PRRSV trong phổi?', a: 'Đại thực bào phế nang lợn (PAMs - Porcine Alveolar Macrophages) mang thụ thể CD163.', hint: 'Làm suy yếu khả năng thực bào và mở đường cho bội nhiễm.' },
+      { ref: 'Ch. 16', q: 'Bệnh tích mô bệnh học đặc trưng nhất của suy giảm miễn dịch do PCV2-SD trên hạch bạch huyết?', a: 'Suy giảm tế bào lympho (lymphoid depletion) và thâm nhiễm đại thực bào/tế bào khổng lồ đa nhân (histiocytic replacement).', hint: 'Thường kèm thể vùi nội bào tương ưa kiềm hình chùm nho.' },
+
+      // Ch. 17: Hệ Da & Ngoại bì (5 thẻ)
+      { ref: 'Ch. 17', q: 'Bệnh Á sừng (Parakeratosis) gây da khô, nứt nẻ, đóng vảy không ngứa ở lợn thịt do thiếu chất gì?', a: 'Kẽm (Zinc) và axit béo thiết yếu (hoặc dư canxi làm cản trở hấp thu kẽm).', hint: 'Thường thấy ở vùng bụng dưới và chân sau.' },
+      { ref: 'Ch. 17', q: 'Bệnh vảy nến hồng (Pityriasis rosea) ở lợn con 8–14 tuần tuổi có đặc điểm gì?', a: 'Mảng tròn màu đỏ có rìa nổi cao trên da bụng/đùi, tự khỏi sau vài tuần và liên quan đến yếu tố di truyền.', hint: 'Không gây ngứa, lợn vẫn khỏe mạnh và tăng trọng bình thường.' },
+      { ref: 'Ch. 17', q: 'Phân biệt vết thương da do cắn nhau/mài sàn với bệnh Lợn da dầu (Exudative epidermitis)', a: 'Lợn da dầu do Staphylococcus hyicus tiết độc tố gây rỉ dịch nhờn nâu đen lan rộng toàn thân, dễ bội nhiễm và tử vong.', hint: 'Khởi phát thường từ vết xước nhỏ quanh mặt hoặc khớp.' },
+      { ref: 'Ch. 17', q: 'Hiện tượng hoại tử rìa tai (Ear necrosis) ở lợn cai sữa thường có bản chất nguyên nhân như thế nào?', a: 'Đa yếu tố: cắn tai/stress + môi trường ẩm bẩn + nhiễm khuẩn cơ hội (Staphylococcus, Streptococcus, Spirochetes).', hint: 'Thường xuất hiện sau cai sữa 2–6 tuần.' },
+      { ref: 'Ch. 17', q: 'Tổn thương mảng đỏ hình thoi nổi gờ trên da (diamond skin lesions) đặc trưng cho bệnh nào?', a: 'Bệnh Đóng dấu lợn (Erysipelothrix rhusiopathiae) thể cấp tính do viêm tắc mạch máu da.', hint: 'Nhấn tay vào có thể nhạt màu tạm thời.' },
+
+      // Ch. 18: Hệ Cơ Xương & Vận động (5 thẻ)
+      { ref: 'Ch. 18', q: 'Bệnh viêm khớp xương sụn (Osteochondrosis) ảnh hưởng thế nào đến lợn hậu bị và lợn đực?', a: 'Rối loạn cốt hóa sụn khớp gây đau chân, què và là nguyên nhân hàng đầu dẫn đến loại thải sớm.', hint: 'Bệnh có tính di truyền trung bình và nặng hơn khi lợn lớn quá nhanh.' },
+      { ref: 'Ch. 18', q: 'Bệnh teo cơ/thoái hóa cơ lưng (Porcine Stress Syndrome - PSS) liên quan đến đột biến gen nào?', a: 'Gen thụ thể ryanodine (RYR1 / halothane gene), gây sốt cao ác tính và thịt PSE (nhợt, mềm, rỉ dịch).', hint: 'Gặp ở các giống lợn siêu nạc như Pietrain.' },
+      { ref: 'Ch. 18', q: 'Tình trạng chân choãi (Splayleg) ở lợn con mới sinh thường do yếu tố nào?', a: 'Giảm sản sợi cơ (myofibrillar hypoplasia), sàn chuồng trơn trượt, sinh non hoặc nái nhiễm độc tố Zearalenone.', hint: 'Khắc phục sớm bằng cách băng cố định nhẹ hai chân sau và giữ ấm.' },
+      { ref: 'Ch. 18', q: 'Nguyên nhân phổ biến gây còi xương (rickets) ở lợn đang lớn', a: 'Thiếu hụt hoặc mất cân đối Canxi, Phốt pho hoặc Vitamin D3 trong khẩu phần ăn.', hint: 'Xương mềm, cong vẹo, khớp sưng to.' },
+      { ref: 'Ch. 18', q: 'Tác nhân vi khuẩn thường gặp nhất gây viêm khớp tơ huyết ở lợn thịt lớn (>10 tuần tuổi)?', a: 'Mycoplasma hyosynoviae (hoặc Erysipelothrix rhusiopathiae).', hint: 'Dịch khớp tăng, có thể có màu vàng hơi đục.' },
+
+      // Ch. 19: Hệ Thần kinh (5 thẻ)
+      { ref: 'Ch. 19', q: 'Đặc điểm phân biệt viêm màng não mủ (suppurative) và viêm não không mủ (non-suppurative)?', a: 'Viêm màng não mủ nhiều bạch cầu trung tính (thường do vi khuẩn như S. suis); không mủ nhiều lympho (thường do virus như PRV, Teschovirus).', hint: 'Giúp định hướng nhanh nguyên nhân trên mô bệnh học.' },
+      { ref: 'Ch. 19', q: 'Hội chứng run rẩy bẩm sinh (Congenital tremor) ở lợn con sơ sinh loại A-II thường do virus nào?', a: 'Atypical Porcine Pestivirus (APPV).', hint: 'Gây giảm tạo bao myelin ở hệ thần kinh trung ương.' },
+      { ref: 'Ch. 19', q: 'Bệnh tích mô bệnh học đặc trưng ở não lợn bị ngộ độc muối (thiếu nước kéo dài)?', a: 'Viêm màng não tăng bạch cầu ái toan (eosinophilic meningoencephalitis) và phù não cấp tính.', hint: 'Không cấp nước ồ ạt ngay lập tức khi phát hiện bệnh.' },
+      { ref: 'Ch. 19', q: 'Triệu chứng thần kinh điển hình của bệnh phù đầu (Edema disease) do E. coli F18?', a: 'Mất điều hòa vận động, đi loạng choạng, co giật, phù mí mắt và thanh âm khàn do độc tố Shiga (Stx2e).', hint: 'Xảy ra khoảng 1–2 tuần sau cai sữa.' },
+      { ref: 'Ch. 19', q: 'Biểu hiện thần kinh ở lợn con theo mẹ mắc bệnh Giả dại (Pseudorabies / PRV)?', a: 'Sốt cao, run rẩy, co giật, bơi chèo và tỷ lệ tử vong rất cao (có thể kèm hoại tử dạng đốm trắng trên gan/lách).', hint: 'Lợn càng nhỏ tỷ lệ chết càng cao.' },
+
+      // Ch. 20: Hệ Tiết niệu & Thận (5 thẻ)
+      { ref: 'Ch. 20', q: 'Vì sao việc kẹp dây rốn/xử lý vết thương khi thiến không đúng cách dễ dẫn đến áp xe và viêm đa khớp?', a: 'Vi khuẩn môi trường (như Streptococcus, Staphylococcus, Trueperella) xâm nhập trực tiếp vào máu.', hint: 'Cần sát trùng dụng cụ và rốn đúng quy trình.' },
+      { ref: 'Ch. 20', q: 'Nguyên nhân chính gây viêm đường tiết niệu (UTI) và viêm bàng quang ở lợn nái nuôi con?', a: 'Thiếu nước uống (nái nằm nhiều, ít tiểu), vệ sinh chuồng bẩn và nhiễm khuẩn ngược dòng (Actinobaculum suis, E. coli).', hint: 'Có thể gây đột tử ở nái đang mang thai hoặc nuôi con.' },
+      { ref: 'Ch. 20', q: 'Tổn thương thận "đốm xuất huyết đầu kim" (turkey egg kidney) gợi ý bệnh truyền nhiễm nguy hiểm nào?', a: 'Dịch tả lợn cổ điển (CSF) hoặc Dịch tả lợn châu Phi (ASF).', hint: 'Bắt buộc làm PCR để chẩn đoán phân biệt.' },
+      { ref: 'Ch. 20', q: 'Độc tố nấm mốc nào gây tổn thương đặc hiệu trên thận lợn (porcine nephropathy)?', a: 'Ochratoxin A (làm thận to, nhợt nhạt và xơ hóa).', hint: 'Thường phát hiện khi kiểm tra thân thịt tại lò mổ.' },
+      { ref: 'Ch. 20', q: 'Bệnh tích thận sưng to, nhợt nhạt có xuất huyết nhỏ kèm mảng da đỏ tím vùng mông/đùi là đặc trưng của?', a: 'Hội chứng viêm da - bệnh thận do PCV2 (PDNS).', hint: 'Liên quan đến lắng đọng phức hợp miễn dịch ở cầu thận.' },
+
+      // Ch. 21: Hệ Hô hấp (5 thẻ)
+      { ref: 'Ch. 21', q: 'Viêm phổi kẽ lan tỏa (interstitial pneumonia), phổi không xẹp và dai như cao su gợi ý tác nhân nào?', a: 'Virus toàn thân (PRRSV, PCV2) hoặc độc tố (Fumonisin B1).', hint: 'Tổn thương nằm ở vách phế nang thay vì trong lòng phế nang.' },
+      { ref: 'Ch. 21', q: 'Đông đặc phổi vùng đầu-bụng (cranioventral consolidation) kiểu nhục hóa là đặc trưng của bệnh gì?', a: 'Viêm phế quản phổi (bronchopneumonia) do Mycoplasma hyopneumoniae và vi khuẩn thứ phát.', hint: 'Khác với APP thường ở vùng lưng-sau (dorso-caudal).' },
+      { ref: 'Ch. 21', q: 'Viêm phổi màng phổi hoại tử xuất huyết kèm dính màng phổi vùng lưng-sau (dorso-caudal) là đặc trưng của?', a: 'Actinobacillus pleuropneumoniae (APP).', hint: 'Gây khó thở nặng, bọt máu ở mũi và đột tử ở lợn thịt.' },
+      { ref: 'Ch. 21', q: 'Cơ chế nào khiến khí NH3 cao và bụi mịn trong chuồng làm bùng phát bệnh hô hấp (PRDC)?', a: 'Kích ứng niêm mạc và làm liệt hệ thống lông rung phế quản, cản trở khả năng tự đào thải mầm bệnh.', hint: 'Nên duy trì NH3 dưới 10–20 ppm.' },
+      { ref: 'Ch. 21', q: 'Hội chứng phức hợp hô hấp lợn (PRDC) là sự tương tác giữa những yếu tố nào?', a: 'Virus (PRRSV, IAV, PCV2) + Vi khuẩn (M. hyo, APP, Pasteurella, GPS) + Môi trường/quản lý kém.', hint: 'Bệnh đa yếu tố gây thiệt hại kinh tế lớn nhất giai đoạn nuôi thịt.' },
+
+      // Ch. 22: Hệ Sinh sản (5 thẻ)
+      { ref: 'Ch. 22', q: 'Thai chết trong tử cung ở giai đoạn nào sẽ bị tái hấp thu hoàn toàn thay vì hóa khô (mummy)?', a: 'Trước khoảng ngày 35–40 của thai kỳ (khi khung xương chưa khoáng hóa).', hint: 'Nếu chết sau ngày 35–40 thai sẽ mất nước và trở thành thai khô.' },
+      { ref: 'Ch. 22', q: 'Tiêu chuẩn thai lưu (stillbirth) khác với lợn con chết sau khi sinh như thế nào khi kiểm tra phổi?', a: 'Phổi thai lưu chưa từng thở nên CHÌM trong nước; phổi lợn chết sau sinh đã thở nên NỔI trên nước.', hint: 'Thử nghiệm nổi phổi (float test) trong mổ khám.' },
+      { ref: 'Ch. 22', q: 'Hiện tượng sẩy thai "mùa hè/mùa thu" (seasonal infertility) ở lợn nái liên quan đến yếu tố nào?', a: 'Giảm độ dài ngày (photoperiod) kết hợp stress nhiệt làm giảm hormone sinh sản và tỷ lệ đậu thai.', hint: 'Thường tăng tỷ lệ lợn nái phối lại và sẩy thai sớm.' },
+      { ref: 'Ch. 22', q: 'Hội chứng SMEDI trong rối loạn sinh sản ở lợn nái viết tắt của những biểu hiện nào?', a: 'Stillbirth (thai lưu), Mummification (khô thai), Embryonic Death (chết phôi), Infertility (vô sinh).', hint: 'Điển hình trong nhiễm Parvovirus (PPV) ở nái tơ.' },
+      { ref: 'Ch. 22', q: 'Hội chứng MMA (Mastitis - Metritis - Agalactia) ở lợn nái sau đẻ ảnh hưởng thế nào đến lợn con?', a: 'Viêm vú, viêm tử cung và mất sữa làm lợn con đói, hạ đường huyết, tiêu chảy và tăng tỷ lệ chết sớm.', hint: 'Thường xảy ra trong vòng 1–3 ngày đầu sau sinh.' }
+    ];
+
+    let batchSize = 5, sessionCards = [], currentIndex = 0, isFlipped = false, quizAnswered = false, quizCorrect = 0, quizPoints = 0;
+    function getScore() { return parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || '0', 10); }
+    function getStreak() { return parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || '0', 10); }
+    function saveStats(score, streak) {
+      localStorage.setItem(STORAGE_KEY_SCORE, String(score)); localStorage.setItem(STORAGE_KEY_STREAK, String(streak));
+      document.getElementById('global-score').textContent = score; document.getElementById('global-streak').textContent = streak;
+    }
+    function shuffle(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+    function showView(id) { ['setup','flashcard','quiz','result'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== id)); }
+    function renderBatchOptions() {
+      const presets = [5, 10, 15, CARDS.length];
+      document.getElementById('batch-options').innerHTML = presets.map(size => {
+        const label = size === CARDS.length ? `Tất cả (${size} thẻ)` : `${size} thẻ`;
+        const active = batchSize === size;
+        return `<button onclick="setBatchSize(${size})" class="px-4 py-2 rounded-xl text-sm font-bold border transition ${active ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-rose-400'}">${label}</button>`;
+      }).join('');
+    }
+    function setBatchSize(size) { batchSize = size; renderBatchOptions(); }
+    function prepareSession() { sessionCards = shuffle(CARDS).slice(0, batchSize); currentIndex = 0; }
+    function startFlashcards() { prepareSession(); renderFlashcard(); showView('flashcard'); }
+    function renderFlashcard() {
+      const c = sessionCards[currentIndex];
+      document.getElementById('fc-counter').textContent = `Thẻ ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('fc-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('fc-ref-front').textContent = c.ref; document.getElementById('fc-ref-back').textContent = c.ref;
+      document.getElementById('fc-question').textContent = c.q; document.getElementById('fc-hint').textContent = c.hint; document.getElementById('fc-answer').textContent = c.a;
+      isFlipped = false; document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+    function flipCard() { isFlipped = !isFlipped; document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isFlipped); }
+    function nextCard() { currentIndex = (currentIndex + 1) % sessionCards.length; renderFlashcard(); }
+    function prevCard() { currentIndex = (currentIndex - 1 + sessionCards.length) % sessionCards.length; renderFlashcard(); }
+    function startQuiz() { prepareSession(); quizCorrect = 0; quizPoints = 0; renderQuiz(); showView('quiz'); }
+    function renderQuiz() {
+      quizAnswered = false; const c = sessionCards[currentIndex];
+      document.getElementById('qz-counter').textContent = `Câu ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('qz-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('qz-ref').textContent = c.ref; document.getElementById('qz-question').textContent = c.q;
+      const distractors = shuffle(CARDS.filter(x => x.a !== c.a)).slice(0, 3).map(x => x.a);
+      const opts = shuffle([c.a, ...distractors]);
+      document.getElementById('qz-options').innerHTML = opts.map((opt, idx) => `<button onclick="answerQuiz(this)" data-correct="${opt === c.a}" class="qz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white hover:border-rose-400 transition flex items-start gap-3 text-sm sm:text-base font-medium"><span class="w-7 h-7 shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">${['A','B','C','D'][idx]}</span><span>${opt}</span></button>`).join('');
+      document.getElementById('qz-feedback').classList.add('hidden'); document.getElementById('qz-next-btn').classList.add('hidden');
+    }
+    function answerQuiz(btn) {
+      if (quizAnswered) return; quizAnswered = true;
+      const isRight = btn.getAttribute('data-correct') === 'true'; let score = getScore(), streak = getStreak();
+      document.querySelectorAll('.qz-opt').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-correct') === 'true') b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else if (b === btn && !isRight) b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else b.classList.add('opacity-50');
+      });
+      const fb = document.getElementById('qz-feedback');
+      if (isRight) { streak += 1; const pts = 10 + Math.min(streak * 2, 10); score += pts; quizCorrect += 1; quizPoints += pts; fb.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold'; fb.textContent = `✅ Chính xác! (+${pts} điểm)`; }
+      else { streak = 0; fb.className = 'rounded-2xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900 font-semibold'; fb.textContent = '❌ Chưa chính xác! Hãy xem đáp án màu xanh nhé.'; }
+      fb.classList.remove('hidden'); saveStats(score, streak);
+      const nextBtn = document.getElementById('qz-next-btn'); nextBtn.textContent = (currentIndex + 1 === sessionCards.length) ? 'Xem kết quả 🏆' : 'Câu tiếp theo →'; nextBtn.classList.remove('hidden');
+    }
+    function nextQuizQuestion() {
+      if (currentIndex + 1 < sessionCards.length) { currentIndex += 1; renderQuiz(); }
+      else { document.getElementById('res-correct').textContent = `${quizCorrect}/${sessionCards.length}`; document.getElementById('res-points').textContent = `+${quizPoints}`; showView('result'); }
+    }
+    window.addEventListener('DOMContentLoaded', () => { saveStats(getScore(), getStreak()); renderBatchOptions(); });
+  </script>
+</body>
+</html>

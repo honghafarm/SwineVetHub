@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section IV (Ch. 42–58) | Đấu Trường Thú Y</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 45%, #fef3c7 100%); min-height: 100vh; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.96) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .animate-pop { animation: popIn 0.3s ease-out forwards; }
+    .btn-game { transition: all 0.15s ease; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+    .btn-game:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <header class="w-full max-w-4xl mx-auto px-4 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-700 shadow-sm transition">← Trang chủ</a>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Section IV: Bệnh do Vi khuẩn</h1>
+        <p class="text-xs text-slate-500 font-medium">Chương 42–58 • 85 Thẻ (5 thẻ/chương)</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-amber-600">⭐ <span id="global-score">0</span></div>
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-rose-500">🔥 <span id="global-streak">0</span></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col">
+    <section id="view-setup" class="animate-pop bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 text-center space-y-6">
+      <div>
+        <div class="text-5xl mb-2">🧫</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Bệnh do Vi khuẩn</h2>
+        <p class="text-sm text-slate-500 mt-1">APP, S. suis, E. coli, Lawsonia, Brachyspira, Mycoplasma, Đóng dấu và Glässer.</p>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Số lượng thẻ mỗi lượt</div>
+        <div id="batch-options" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button onclick="startFlashcards()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">🃏</div>
+          <div class="font-bold text-lg">Lật Thẻ Học Tập</div>
+          <div class="text-emerald-100 text-xs mt-1">Xem gợi ý, tự suy luận và lật thẻ xem đáp án chi tiết.</div>
+        </button>
+        <button onclick="startQuiz()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">⚡</div>
+          <div class="font-bold text-lg">Đấu Trí Trắc Nghiệm</div>
+          <div class="text-sky-100 text-xs mt-1">Chọn đáp án đúng trong 4 lựa chọn để tích điểm về Trang chủ!</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-flashcard" class="hidden animate-pop flex flex-col items-center space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="fc-counter">Thẻ 1 / 85</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="fc-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="w-full perspective-1000 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="relative w-full min-h-[300px] sm:min-h-[320px] transform-style-3d">
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Câu hỏi</span>
+              <span id="fc-ref-front" class="text-xs font-medium text-slate-400">Ch. 43</span>
+            </div>
+            <div id="fc-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs font-medium text-slate-400">💡 Gợi ý: <span id="fc-hint" class="italic"></span></div>
+          </div>
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-400/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">Đáp án</span>
+              <span id="fc-ref-back" class="text-xs font-medium text-slate-400">Ch. 43</span>
+            </div>
+            <div id="fc-answer" class="text-base sm:text-lg font-bold text-emerald-300 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs text-slate-400">Chạm lại để xem mặt trước</div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full flex items-center justify-between gap-3">
+        <button onclick="prevCard()" class="btn-game flex-1 py-3 rounded-2xl bg-white border border-slate-200 font-bold text-slate-700">← Trước</button>
+        <button onclick="flipCard()" class="btn-game py-3 px-6 rounded-2xl bg-emerald-500 text-white font-bold">Lật 🔄</button>
+        <button onclick="nextCard()" class="btn-game flex-1 py-3 rounded-2xl bg-teal-600 text-white font-bold">Tiếp →</button>
+      </div>
+    </section>
+
+    <section id="view-quiz" class="hidden animate-pop space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="qz-counter">Câu 1 / 5</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="qz-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Trắc nghiệm nhanh</span>
+          <span id="qz-ref" class="text-xs font-medium text-slate-400">Ch. 43</span>
+        </div>
+        <h3 id="qz-question" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+        <div id="qz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="qz-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+        <div class="flex justify-end">
+          <button id="qz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-game py-3 px-6 rounded-2xl bg-slate-900 text-white font-bold">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-result" class="hidden animate-pop max-w-md mx-auto w-full bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center space-y-5">
+      <div class="text-6xl">🏆</div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Hoàn Thành Lượt Học!</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Đúng</div>
+          <div id="res-correct" class="text-3xl font-extrabold text-emerald-600 mt-1">0/5</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+          <div class="text-xs font-bold text-amber-700 uppercase">Điểm cộng</div>
+          <div id="res-points" class="text-3xl font-extrabold text-amber-600 mt-1">+0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="startQuiz()" class="btn-game py-3 rounded-2xl bg-emerald-600 text-white font-bold">Chơi lại lượt mới 🔄</button>
+        <a href="index.html" class="btn-game py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold">Về Trang chủ</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_SCORE = 'swine_vet_global_score';
+    const STORAGE_KEY_STREAK = 'swine_vet_global_streak';
+    // 85 thẻ: mỗi chương từ Ch. 42 đến Ch. 58 đúng 5 thẻ
+    const CARDS = [
+      // Ch. 42: Brucellosis (5 thẻ)
+      { ref: 'Ch. 42', q: 'Tác nhân vi khuẩn gây bệnh Sẩy thai truyền nhiễm (Brucellosis) ở lợn', a: 'Brucella suis (thường biovar 1, 2, 3), là vi khuẩn Gram âm nội bào tùy nghi.', hint: 'Lợn rừng là ổ chứa tự nhiên quan trọng.' },
+      { ref: 'Ch. 42', q: 'Biểu hiện sinh sản đặc trưng của Brucella suis trên lợn nái và đực giống', a: 'Nái: sẩy thai ở bất kỳ giai đoạn nào, vô sinh; Đực: viêm tinh hoàn sưng đau, viêm bao tinh dịch và giảm khả năng sinh sản.', hint: 'Vi khuẩn thải mạnh qua tinh dịch.' },
+      { ref: 'Ch. 42', q: 'Nguy cơ y tế công cộng của Brucella suis', a: 'Là bệnh lây truyền sang người (zoonosis) nghiêm trọng gây sốt làn sóng (undulant fever), đổ mồ hôi đêm, đau khớp.', hint: 'Thường lây qua tiếp xúc máu/mô khi mổ khám hoặc giết mổ.' },
+      { ref: 'Ch. 42', q: 'Tổn thương ngoài đường sinh dục thường gặp ở lợn mắc Brucellosis mạn tính', a: 'Viêm khớp, viêm đĩa đệm cột sống (spondylitis) gây liệt chân sau và áp xe ở nhiều cơ quan.', hint: 'Do vi khuẩn định vị lâu dài trong hệ lưới nội mô và xương.' },
+      { ref: 'Ch. 42', q: 'Chiến lược kiểm soát chính đối với Brucellosis ở trại lợn thương mại', a: 'Xét nghiệm loại thải/tiêu hủy đàn nhiễm (test and removal hoặc depopulation) và ngăn tiếp xúc với lợn rừng.', hint: 'Không khuyến cáo điều trị kháng sinh để giữ lại lợn nhiễm.' },
+
+      // Ch. 43: Actinobacillus pleuropneumoniae - APP (5 thẻ)
+      { ref: 'Ch. 43', q: 'Bệnh tích phổi đặc trưng của Actinobacillus pleuropneumoniae (APP)', a: 'Viêm phổi màng phổi hoại tử xuất huyết kèm dính màng phổi ở vùng lưng-sau (dorso-caudal).', hint: 'Khác với viêm phế quản phổi đầu-bụng.' },
+      { ref: 'Ch. 43', q: 'Yếu tố độc lực chính gây hoại tử phổi và tan huyết ở APP', a: 'Ngoại độc tố Apx (ApxI, ApxII, ApxIII, ApxIV) làm tan hồng cầu và đại thực bào.', hint: 'Là mục tiêu chính của nhiều vaccine APP.' },
+      { ref: 'Ch. 43', q: 'Biểu hiện lâm sàng điển hình của thể quá cấp tính/cấp tính APP', a: 'Khó thở nặng, há miệng thở, sốt cao, tím tái tai/mũi, chảy bọt máu hồng ở mũi và đột tử ở lợn thịt lớn.', hint: 'Tỷ lệ chết có thể rất cao nếu không can thiệp kịp.' },
+      { ref: 'Ch. 43', q: 'Yêu cầu dinh dưỡng đặc biệt khi nuôi cấy phân lập APP (biovar 1)', a: 'Cần bổ sung yếu tố V (NAD) trên thạch máu (hiện tượng vệ tinh xung quanh Staphylococcus aureus).', hint: 'Biovar 2 không phụ thuộc NAD.' },
+      { ref: 'Ch. 43', q: 'Biện pháp xử trí khẩn cấp khi bùng phát dịch APP cấp tính tại chuồng thịt', a: 'Tiêm kháng sinh sớm cho toàn bộ lợn bệnh/cùng ô (Ceftiofur, Florfenicol, Enrofloxacin, Tulathromycin) và cải thiện thông gió.', hint: 'Lợn quá nặng bỏ ăn nên ưu tiên thuốc tiêm.' },
+
+      // Ch. 44: Brachyspira spp. - Hồng lỵ & Viêm đại tràng (5 thẻ)
+      { ref: 'Ch. 44', q: 'Xoắn khuẩn gây bệnh Hồng lỵ (Swine dysentery)', a: 'Brachyspira hyodysenteriae (tan máu mạnh beta-hemolytic trên thạch máu), gây tiêu chảy máu tươi lẫn nhầy ở đại tràng.', hint: 'Thường gặp ở lợn thịt/vỗ béo.' },
+      { ref: 'Ch. 44', q: 'Sự khác biệt của Brachyspira pilosicoli so với B. hyodysenteriae', a: 'Gây bệnh viêm đại tràng xoắn khuẩn nhẹ hơn, phân xám sệt giống xi măng, ít hoặc không có máu.', hint: 'Tan máu yếu trên thạch máu.' },
+      { ref: 'Ch. 44', q: 'Loài Brachyspira nào mới nổi gây bệnh Hồng lỵ tương tự B. hyodysenteriae?', a: 'Brachyspira hampsonii và Brachyspira suanatina.', hint: 'Cũng tan máu mạnh trên thạch máu.' },
+      { ref: 'Ch. 44', q: 'Vị trí tổn thương đặc trưng của bệnh Hồng lỵ (Swine dysentery)', a: 'Chỉ khu trú ở ruột già (manh tràng và đại tràng); ruột non hoàn toàn bình thường.', hint: 'Gây viêm hoại tử xuất huyết phủ màng giả.' },
+      { ref: 'Ch. 44', q: 'Nhóm kháng sinh hiệu quả hàng đầu điều trị/thanh toán Hồng lỵ (B. hyodysenteriae)', a: 'Pleuromutilin (Tiamulin, Valnemulin) kết hợp vệ sinh chuồng trại và kiểm soát chuột.', hint: 'Cần lưu ý không trộn Tiamulin với Ionophore.' },
+
+      // Ch. 45: Bordetella bronchiseptica & Viêm teo mũi (5 thẻ)
+      { ref: 'Ch. 45', q: 'Vi khuẩn gây bệnh Viêm teo mũi truyền nhiễm thể tiến triển (PAR)', a: 'Pasteurella multocida type D (hoặc A) sinh độc tố PMT phối hợp với Bordetella bronchiseptica.', hint: 'Gây lệch vẹo mõm và tiêu xương xoăn mũi.' },
+      { ref: 'Ch. 45', q: 'Vai trò mở đường của Bordetella bronchiseptica trên đường hô hấp lợn con', a: 'Bám vào lông rung khí quản/xoang mũi, tiết độc tố phá hủy biểu mô để P. multocida sinh độc tố xâm nhập sâu hơn.', hint: 'B. bronchiseptica đơn độc chỉ gây teo mũi nhẹ hồi phục được.' },
+      { ref: 'Ch. 45', q: 'Biểu hiện lâm sàng đặc trưng của Viêm teo mũi tiến triển', a: 'Hắt hơi, chảy nước mũi (đôi khi chảy máu cam), vệt nước mắt đen dưới khóe mắt, mõm bị ngắn lại hoặc vẹo sang một bên.', hint: 'Cắt ngang mõm ở răng tiền hàm thứ 2 để chấm điểm teo xương.' },
+      { ref: 'Ch. 45', q: 'Bệnh tích đại thể trên phổi của lợn con dưới 3 tuần tuổi nhiễm Bordetella nặng', a: 'Viêm phổi xuất huyết hoại tử thùy đầu-bụng (thường có vùng sẫm màu cứng chắc).', hint: 'Lợn con có thể ho nhiều và chậm lớn.' },
+      { ref: 'Ch. 45', q: 'Biện pháp phòng ngừa Viêm teo mũi hiệu quả nhất cho lợn con', a: 'Tiêm vaccine phòng cả Bordetella và giải độc tố PMT cho lợn nái trước khi đẻ để truyền kháng thể qua sữa non.', hint: 'Kết hợp giảm khí NH3 và bụi trong chuồng.' },
+
+      // Ch. 46: Clostridial Diseases (5 thẻ)
+      { ref: 'Ch. 46', q: 'Bệnh đường ruột ở lợn sơ sinh do Clostridium perfringens type C', a: 'Viêm ruột hoại tử xuất huyết cấp tính ở lợn 1–3 ngày tuổi, phân đỏ sẫm và tỷ lệ chết cực cao.', hint: 'Liên quan đến ngoại độc tố beta.' },
+      { ref: 'Ch. 46', q: 'Bệnh tiêu chảy phân vàng sệt ở lợn 1–7 ngày tuổi do Clostridioides difficile', a: 'Tiết độc tố A và B gây phù mạc treo đại tràng (mesocolonic edema) và viêm ruột giả mạc.', hint: 'Thường bùng phát sau khi dùng kháng sinh phổ rộng sớm.' },
+      { ref: 'Ch. 46', q: 'Vai trò của Clostridium perfringens type A ở lợn con theo mẹ', a: 'Gây tiêu chảy phân vàng nhạt sệt có bọt khí nhẹ ở lợn dưới 1 tuần tuổi, tỷ lệ chết thấp hơn type C.', hint: 'Thường chẩn đoán loại trừ các tác nhân virus/E. coli.' },
+      { ref: 'Ch. 46', q: 'Bệnh tích gan "bọt biển" (spongy/bubbly liver) gây đột tử ở lợn nái/lợn thịt lớn', a: 'Nhiễm Clostridium novyi type B (bệnh hoại thư gan khí thũng).', hint: 'Gan sưng to, màu nâu sẫm và nổi nhiều bọt khí khi cắt.' },
+      { ref: 'Ch. 46', q: 'Biện pháp phòng bệnh viêm ruột hoại tử do C. perfringens type C', a: 'Tiêm vaccine giải độc tố (toxoid) cho lợn nái trước khi đẻ 2 lần để lợn con nhận kháng thể bảo hộ qua sữa non.', hint: 'Điều trị khi lợn con đã tiêu chảy máu thường kém hiệu quả.' },
+
+      // Ch. 47: Escherichia coli (5 thẻ)
+      { ref: 'Ch. 47', q: 'Kháng nguyên bám dính (fimbriae) của E. coli gây tiêu chảy sau cai sữa (PWD)', a: 'F4 (K88) và F18.', hint: 'E. coli sơ sinh thường mang F4, F5, F6, F41.' },
+      { ref: 'Ch. 47', q: 'Cơ chế gây bệnh phù đầu (Edema disease) của E. coli F18', a: 'Tiết độc tố Shiga (Stx2e) làm tổn thương nội mô mạch máu nhỏ gây phù mí mắt, não và tử vong nhanh.', hint: 'Thường xảy ra 1–2 tuần sau cai sữa ở lợn lớn nhanh.' },
+      { ref: 'Ch. 47', q: 'Phân biệt ETEC (gây tiêu chảy) và STEC (gây bệnh phù đầu)', a: 'ETEC tiết độc tố ruột ST/LT gây tiêu chảy xuất tiết; STEC tiết độc tố Shiga (Stx2e) gây bệnh phù đầu và triệu chứng thần kinh.', hint: 'Đều là các chủng E. coli sinh bệnh quan trọng.' },
+      { ref: 'Ch. 47', q: 'Chiến lược dinh dưỡng giảm nguy cơ tiêu chảy E. coli sau cai sữa', a: 'Giảm hàm lượng protein thô khẩu phần, bổ sung axit hữu cơ, chất xơ hòa tan và giữ ấm/vệ sinh nguồn nước.', hint: 'Hạn chế đạm thừa lên men ở ruột già.' },
+      { ref: 'Ch. 47', q: 'Giải pháp di truyền giúp lợn con kháng lại E. coli F18 và F4', a: 'Chọn lọc dòng lợn không mang gen thụ thể bám dính của F18 (đột biến FUT1) hoặc F4 trên niêm mạc ruột.', hint: 'Giúp giảm mạnh phụ thuộc kháng sinh sau cai sữa.' },
+
+      // Ch. 48: Erysipelothrix rhusiopathiae - Đóng dấu lợn (5 thẻ)
+      { ref: 'Ch. 48', q: 'Vi khuẩn gây bệnh Đóng dấu lợn (Erysipelas) và bệnh tích da kinh điển', a: 'Erysipelothrix rhusiopathiae; tạo mảng da đỏ hình thoi (diamond-shaped lesions) do viêm tắc mạch máu da.', hint: 'Vi khuẩn trực khuẩn Gram dương mảnh.' },
+      { ref: 'Ch. 48', q: 'Hai bệnh tích mạn tính đặc trưng của bệnh Đóng dấu lợn', a: 'Viêm nội tâm mạc sùi dạng súp lơ (vegetative endocarditis) ở van tim và viêm đa khớp tăng sinh gây què.', hint: 'Thường gặp ở lợn thịt lớn và lợn nái.' },
+      { ref: 'Ch. 48', q: 'Kháng sinh lựa chọn hàng đầu để điều trị Đóng dấu lợn thể cấp tính', a: 'Penicillin (như Penicillin G, Amoxicillin); vi khuẩn rất nhạy cảm và lợn đáp ứng nhanh trong 24–36 giờ.', hint: 'Phối hợp thuốc hạ sốt kháng viêm (NSAIDs).' },
+      { ref: 'Ch. 48', q: 'Nguy cơ lây truyền sang người (zoonosis) của Erysipelothrix rhusiopathiae', a: 'Gây bệnh "Erysipeloid" ở người (viêm da đỏ sưng đau cục bộ ở tay/ngón tay do xước da khi xử lý thịt lợn).', hint: 'Thường gặp ở công nhân giết mổ và bác sĩ thú y.' },
+      { ref: 'Ch. 48', q: 'Ảnh hưởng của Đóng dấu lợn thể cấp tính lên lợn nái mang thai', a: 'Sốt cao 41–42 °C gây sẩy thai, chết lưu hoặc thai khô hàng loạt.', hint: 'Cần tiêm phòng định kỳ 6 tháng/lần cho đàn nái.' },
+
+      // Ch. 49: Trueperella pyogenes & Vi khuẩn sinh mủ (5 thẻ)
+      { ref: 'Ch. 49', q: 'Vi khuẩn gây bọc mủ (abscesses) phổ biến ở hạch, phổi và đuôi lợn sau khi bị cắn', a: 'Trueperella pyogenes (trước là Arcanobacterium pyogenes).', hint: 'Mủ đặc màu vàng xanh có mùi hôi.' },
+      { ref: 'Ch. 49', q: 'Đường xâm nhập chính của Trueperella pyogenes vào cơ thể lợn', a: 'Qua các vết thương hở (cắn đuôi, cắn tai, trầy xước khớp gối, cắt đuôi/thiến không vô trùng).', hint: 'Là vi khuẩn cơ hội thường trú trên da và niêm mạc.' },
+      { ref: 'Ch. 49', q: 'Hậu quả của viêm khớp/áp xe cột sống do T. pyogenes tại lò mổ', a: 'Tăng tỷ lệ cắt bỏ thân thịt (trimming loss) hoặc loại thải toàn bộ thân thịt do nhiễm trùng huyết sinh mủ.', hint: 'Thiệt hại kinh tế đáng kể trong khâu giết mổ.' },
+      { ref: 'Ch. 49', q: 'Vì sao kháng sinh thường kém hiệu quả khi điều trị áp xe đã hình thành vỏ xơ?', a: 'Thuốc khó thấm qua lớp bao xơ dày và mủ đặc để đạt nồng độ diệt khuẩn tại tâm ổ áp xe.', hint: 'Phòng ngừa vết thương là biện pháp hiệu quả nhất.' },
+      { ref: 'Ch. 49', q: 'Bệnh tích phổi mủ rải rác (embolic pneumonia) do T. pyogenes bắt nguồn từ đâu?', a: 'Các cục huyết khối nhiễm khuẩn từ ổ áp xe ở đuôi/móng theo đường máu đến mắc kẹt ở mao mạch phổi.', hint: 'Thấy nhiều nốt áp xe nhỏ đều khắp các thùy phổi.' },
+
+      // Ch. 50: Glaesserella parasuis - Bệnh Glässer (5 thẻ)
+      { ref: 'Ch. 50', q: 'Bệnh Glässer do vi khuẩn nào gây ra và bệnh tích đặc trưng?', a: 'Glaesserella parasuis (trước là Haemophilus parasuis); gây viêm đa thanh dịch tơ huyết (màng tim, phổi, bụng) và viêm khớp.', hint: 'Gây "tim áo giáp" và phổi dính màng phổi.' },
+      { ref: 'Ch. 50', q: 'Yêu cầu môi trường nuôi cấy phân lập Glaesserella parasuis', a: 'Vi khuẩn rất khó tính, bắt buộc cần yếu tố V (NAD) và dễ chết khi để mẫu ở nhiệt độ phòng quá lâu.', hint: 'Nên gửi mẫu tươi giữ lạnh sớm từ lợn chưa dùng kháng sinh.' },
+      { ref: 'Ch. 50', q: 'Sự khác biệt giữa chẩn đoán G. parasuis bằng PCR thông thường và đánh giá độc lực', a: 'Vì G. parasuis có nhiều chủng không gây bệnh ở đường hô hấp trên, chỉ phát hiện ở phổi/màng phổi/dịch khớp/não mới có ý nghĩa.', hint: 'Các serotype độc lực cao phổ biến gồm 4, 5, 12, 13...' },
+      { ref: 'Ch. 50', q: 'Yếu tố stress nào thường kích hoạt bùng phát bệnh Glässer ở lợn cai sữa?', a: 'Cai sữa, vận chuyển, trộn đàn, thay đổi nhiệt độ đột ngột và đồng nhiễm virus PRRSV/PCV2/IAV.', hint: 'Tỷ lệ chết tăng mạnh 1–4 tuần sau cai sữa.' },
+      { ref: 'Ch. 50', q: 'Lựa chọn kháng sinh tiêm hiệu quả điều trị sớm bệnh Glässer', a: 'Beta-lactam (Ceftiofur, Amoxicillin), Florfenicol, Tulathromycin hoặc Enrofloxacin.', hint: 'Điều trị sớm khi lợn mới sốt và sưng khớp.' },
+
+      // Ch. 51: Lawsonia intracellularis - Viêm hồi tràng (5 thẻ)
+      { ref: 'Ch. 51', q: 'Vi khuẩn nội bào bắt buộc gây Viêm hồi tràng tăng sinh (PPE)', a: 'Lawsonia intracellularis.', hint: 'Không nuôi cấy được trên môi trường thạch thông thường.' },
+      { ref: 'Ch. 51', q: 'Hai thể lâm sàng chính của Lawsonia intracellularis theo lứa tuổi', a: 'PIA (mạn tính, tăng sinh u tuyến ở lợn choai/thịt gây tiêu chảy xám, chậm lớn) và PHE (cấp tính xuất huyết ở lợn lớn/hậu bị).', hint: 'PHE gây phân đen như hắc ín và đột tử.' },
+      { ref: 'Ch. 51', q: 'Bệnh tích đại thể kinh điển của thể mạn tính (PIA) ở hồi tràng', a: 'Thành ruột hồi tràng dày lên rõ rệt, cứng như vòi tưới nước (hose-pipe), niêm mạc gấp nếp sâu.', hint: 'Có thể lan xuống manh tràng và đầu đại tràng.' },
+      { ref: 'Ch. 51', q: 'Nhóm kháng sinh hiệu quả cao để kiểm soát Lawsonia intracellularis', a: 'Macrolide (Tylosin, Tylvalosin), Pleuromutilin (Tiamulin) hoặc Tetracycline.', hint: 'Kháng sinh phải thấm tốt vào bên trong tế bào ruột.' },
+      { ref: 'Ch. 51', q: 'Lợi ích của vaccine đường uống/tiêm phòng Lawsonia intracellularis', a: 'Giảm mạnh tổn thương ruột, cải thiện FCR/ADG và giảm đáng kể nhu cầu dùng kháng sinh trên đàn lợn thịt.', hint: 'Thường tiêm/uống cho lợn con quanh giai đoạn cai sữa.' },
+
+      // Ch. 52: Leptospira spp. (5 thẻ)
+      { ref: 'Ch. 52', q: 'Các serovar Leptospira phổ biến nhất gây bệnh sinh sản trên lợn', a: 'L. interrogans serovar Pomona, Bratislava, Grippotyphosa, Canicola, Icterohaemorrhagiae.', hint: 'Sống lâu dài trong ống thận lợn mang trùng.' },
+      { ref: 'Ch. 52', q: 'Biểu hiện lâm sàng điển hình của Leptospirosis trên đàn lợn nái', a: 'Sẩy thai cuối kỳ (late-term abortion), thai chết lưu, lợn con sinh ra yếu ớt và giảm tỷ lệ đậu thai.', hint: 'Nái thường không sốt nặng khi sẩy thai.' },
+      { ref: 'Ch. 52', q: 'Nguồn lây truyền chính của Leptospira trong trang trại lợn', a: 'Nước tiểu của lợn mang trùng, chuột/gặm nhấm làm nhiễm bẩn nguồn nước uống và vũng nước ẩm.', hint: 'Xâm nhập qua da xước hoặc niêm mạc mắt/mũi/miệng.' },
+      { ref: 'Ch. 52', q: 'Nguy cơ y tế công cộng của bệnh Leptospirosis', a: 'Là bệnh lây sang người (zoonosis) gây sốt cao, đau cơ bắp chân, vàng da, suy thận và suy gan (bệnh Weil).', hint: 'Bác sĩ thú y và công nhân trại cần mang ủng/găng tay.' },
+      { ref: 'Ch. 52', q: 'Biện pháp kiểm soát Leptospirosis hiệu quả nhất', a: 'Tiêm phòng vaccine đa giá cho đàn nái/đực giống kết hợp diệt chuột, vệ sinh nguồn nước và sát trùng chuồng.', hint: 'Điều trị kháng sinh (Dihydrostreptomycin/Tetracycline) giúp giảm bài thải qua nước tiểu.' },
+
+      // Ch. 53: Mycoplasma spp. (5 thẻ)
+      { ref: 'Ch. 53', q: 'Vi khuẩn gây bệnh "Suyễn lợn" (Enzootic pneumonia)', a: 'Mycoplasma hyopneumoniae; bám vào lông rung phế quản gây ho khan kéo dài và đông đặc vùng đầu-bụng.', hint: 'Không có thành tế bào nên kháng với Beta-lactam.' },
+      { ref: 'Ch. 53', q: 'Hai loài Mycoplasma khác gây viêm đa thanh dịch và viêm khớp trên lợn', a: 'M. hyorhinis (viêm đa thanh dịch, khớp ở lợn cai sữa) và M. hyosynoviae (viêm khớp ở lợn thịt lớn >10 tuần).', hint: 'Thường phân biệt với Glaesserella parasuis bằng PCR.' },
+      { ref: 'Ch. 53', q: 'Vì sao kháng sinh Beta-lactam (Penicillin, Amoxicillin, Ceftiofur) vô tác dụng với Mycoplasma?', a: 'Vì Mycoplasma KHÔNG có thành tế bào peptidoglycan (đích tác động của Beta-lactam).', hint: 'Cần dùng Macrolide, Pleuromutilin, Tetracycline hoặc Fluoroquinolone.' },
+      { ref: 'Ch. 53', q: 'Bệnh tích đại thể phổi điển hình của M. hyopneumoniae đơn thuần', a: 'Đông đặc đối xứng hai bên ở vùng đầu-bụng (cranioventral consolidation) màu đỏ tím đến xám nhục hóa.', hint: 'Thường chấm điểm tổn thương phổi tại lò mổ.' },
+      { ref: 'Ch. 53', q: 'Chiến lược thanh toán M. hyopneumoniae ở trại nái', a: 'Đóng cửa đàn (herd closure) tối thiểu ~240 ngày (8 tháng) kết hợp dùng thuốc chiến lược (medication) vì vi khuẩn bài thải rất lâu.', hint: 'Đảm bảo tất cả nái/hậu bị đều qua giai đoạn bài thải.' },
+
+      // Ch. 54: Pasteurella multocida (5 thẻ)
+      { ref: 'Ch. 54', q: 'Vai trò của Pasteurella multocida type A trong phức hợp hô hấp lợn (PRDC)', a: 'Là tác nhân vi khuẩn thứ phát phổ biến nhất sau PRRSV, IAV hoặc M. hyopneumoniae gây viêm phế quản phổi mủ.', hint: 'Gây áp xe nhỏ và đông đặc nặng vùng đầu-bụng.' },
+      { ref: 'Ch. 54', q: 'Sự khác biệt giữa P. multocida sinh độc tố (toxigenic) và không sinh độc tố', a: 'Chủng sinh độc tố PMT (thường type D) gây viêm teo mũi tiến triển; chủng không sinh độc tố (thường type A) gây viêm phổi.', hint: 'PMT là độc tố làm tiêu xương xoăn mũi.' },
+      { ref: 'Ch. 54', q: 'Đặc điểm khuẩn lạc khi nuôi cấy Pasteurella multocida trên thạch máu', a: 'Khuẩn lạc xám nhầy, KHÔNG tan máu và có mùi ngọt hơi hăng đặc trưng (mùi tinh dịch/chuột).', hint: 'Trực cầu khuẩn Gram âm bắt màu lưỡng cực.' },
+      { ref: 'Ch. 54', q: 'Biện pháp phòng bệnh hiệu quả nhất đối với viêm phổi do P. multocida', a: 'Kiểm soát tốt các mầm bệnh nguyên phát (PRRSV, M. hyo, IAV) và cải thiện môi trường/thông gió chuồng nuôi.', hint: 'Vì nó chủ yếu đóng vai trò kế phát.' },
+      { ref: 'Ch. 54', q: 'Kháng sinh thường dùng điều trị viêm phổi cấp do P. multocida', a: 'Ceftiofur, Florfenicol, Tulathromycin, Enrofloxacin hoặc Oxytetracycline (ưu tiên dựa trên kháng sinh đồ).', hint: 'Lưu ý khả năng kháng thuốc với Tetracycline ở một số vùng.' },
+
+      // Ch. 55: Salmonella spp. (5 thẻ)
+      { ref: 'Ch. 55', q: 'Phân biệt Salmonella Choleraesuis và Salmonella Typhimurium trên lợn', a: 'S. Choleraesuis gây nhiễm trùng huyết nặng (sốt cao, tím tai, viêm phổi kẽ); S. Typhimurium chủ yếu gây viêm ruột tiêu chảy và mất an toàn thực phẩm.', hint: 'S. Choleraesuis thích nghi đặc hiệu với lợn.' },
+      { ref: 'Ch. 55', q: 'Bệnh tích đại thể kinh điển của nhiễm trùng huyết do S. Choleraesuis', a: 'Tím tái da tai/bụng, gan và lách sưng to, phổi viêm kẽ không xẹp kèm hạch mạc treo sưng đỏ.', hint: 'Rất dễ nhầm với PRRSV, ASF hoặc CSF.' },
+      { ref: 'Ch. 55', q: 'Bệnh tích ruột điển hình của viêm đại tràng do S. Typhimurium', a: 'Viêm hoại tử phủ màng giả và loét hình cúc áo (button ulcers) ở ruột già/van hồi manh tràng.', hint: 'Đôi khi gây chít hẹp trực tràng (rectal stricture) ở lợn thịt.' },
+      { ref: 'Ch. 55', q: 'Vai trò của Salmonella trong an toàn thực phẩm thịt lợn', a: 'S. Typhimurium là một trong những tác nhân gây ngộ độc thực phẩm hàng đầu ở người khi thịt bị nhiễm phân trong khâu giết mổ.', hint: 'Cần nhịn ăn trước khi xuất bán để giảm ô nhiễm phân.' },
+      { ref: 'Ch. 55', q: 'Biện pháp kiểm soát Salmonella hiệu quả trên trại lợn thịt', a: 'Axit hóa nước uống/thức ăn, dùng vaccine sống giảm độc lực đường uống/tiêm, vệ sinh sát trùng và kiểm soát chim/chuột.', hint: 'Thức ăn dạng bột thô (coarse mash) giúp giảm Salmonella hơn cám viên mịn.' },
+
+      // Ch. 56: Staphylococcus hyicus - Lợn da dầu (5 thẻ)
+      { ref: 'Ch. 56', q: 'Vi khuẩn gây bệnh "Lợn da dầu" (Exudative epidermitis / Greasy pig disease)', a: 'Staphylococcus hyicus tiết ngoại độc tố tróc da (exfoliative toxin).', hint: 'Tạo lớp vảy nâu nhờn toàn thân ở lợn con.' },
+      { ref: 'Ch. 56', q: 'Yếu tố khởi phát phổ biến nhất của bệnh Lợn da dầu ở lợn con theo mẹ', a: 'Vết thương hở trên mặt/má do lợn con cắn nhau tranh vú (khi chưa mài răng đúng cách) hoặc trầy xước sàn.', hint: 'Vi khuẩn từ da mẹ xâm nhập vào vết xước.' },
+      { ref: 'Ch. 56', q: 'Nguyên nhân chính gây tử vong ở lợn con mắc Lợn da dầu thể nặng', a: 'Mất nước, mất điện giải qua da bị tổn thương diện rộng và nhiễm trùng huyết/hạ thân nhiệt.', hint: 'Phải kết hợp bù nước/điện giải và giữ ấm.' },
+      { ref: 'Ch. 56', q: 'Hướng điều trị chuẩn cho lợn con mắc Lợn da dầu', a: 'Kháng sinh toàn thân nhạy cảm (Amoxicillin, Ceftiofur, Lincomycin) + tắm/phun dung dịch sát trùng nhẹ (Chlorhexidine/Iodine) + bù nước.', hint: 'Nên làm kháng sinh đồ vì S. hyicus dễ kháng thuốc.' },
+      { ref: 'Ch. 56', q: 'Bệnh da nào cần chẩn đoán phân biệt với Lợn da dầu ở lợn con?', a: 'Bệnh ghẻ Sarcoptes (ngứa dữ dội), bệnh Đậu lợn (Swinepox) và thiếu Kẽm (Parakeratosis).', hint: 'Lợn da dầu không gây ngứa.' },
+
+      // Ch. 57: Streptococcus suis (5 thẻ)
+      { ref: 'Ch. 57', q: 'Nguy cơ y tế công cộng nghiêm trọng nhất của Streptococcus suis (đặc biệt serotype 2)', a: 'Là bệnh lây truyền sang người (zoonosis), gây viêm màng não mủ, nhiễm trùng huyết và điếc vĩnh viễn.', hint: 'Lây qua vết xước da hoặc ăn tiết canh/thịt chưa chín.' },
+      { ref: 'Ch. 57', q: 'Triệu chứng thần kinh điển hình của lợn cai sữa nhiễm S. suis', a: 'Sốt cao, run rẩy, mất điều hòa vận động, nằm nghiêng bơi chèo (paddling), giật nhãn cầu (nystagmus).', hint: 'Viêm màng não mủ cấp tính.' },
+      { ref: 'Ch. 57', q: 'Hai bệnh tích khác thường gặp của S. suis ngoài viêm màng não', a: 'Viêm đa khớp mủ/tơ huyết (polyarthritis) và viêm nội tâm mạc sùi (endocarditis) ở van tim.', hint: 'Dịch não tủy đục hoặc có mủ trên bề mặt não.' },
+      { ref: 'Ch. 57', q: 'Kháng sinh ưu tiên điều trị sớm bệnh do S. suis trên lợn', a: 'Nhóm Beta-lactam (Penicillin G, Ampicillin, Amoxicillin, Ceftiofur) tiêm kèm kháng viêm (Dexamethasone/NSAIDs).', hint: 'Chăm sóc hỗ trợ, tách riêng ô yên tĩnh và cung cấp nước uống.' },
+      { ref: 'Ch. 57', q: 'Vì sao vaccine thương mại phòng S. suis thường cho hiệu quả không ổn định?', a: 'Do có hơn 29–35 serotype khác nhau và khả năng bảo hộ chéo giữa các serotype rất kém.', hint: 'Nhiều trại phải dùng vaccine tự sản (autogenous vaccine).' },
+
+      // Ch. 58: Mycobacterium spp. - Lao lợn (5 thẻ)
+      { ref: 'Ch. 58', q: 'Tác nhân vi khuẩn gây bệnh Lao ở lợn (Tuberculosis) phổ biến nhất', a: 'Mycobacterium avium complex (MAC), đặc biệt là M. avium subsp. hominissuis.', hint: 'Lợn thường không có triệu chứng lâm sàng rõ rệt.' },
+      { ref: 'Ch. 58', q: 'Vị trí bệnh tích điển hình của Lao lợn khi kiểm tra tại lò mổ', a: 'Các nốt bã đậu/vôi hóa màu vàng trắng ở hạch dưới hàm và hạch mạc treo ruột.', hint: 'Do đường lây truyền chủ yếu là qua đường tiêu hóa.' },
+      { ref: 'Ch. 58', q: 'Nguồn lây truyền phổ biến nhất của M. avium vào trang trại lợn', a: 'Chất độn chuồng từ mùn cưa/dăm gỗ nhiễm bẩn, đất, nước hoặc phân chim hoang dã.', hint: 'Vi khuẩn rất bền trong môi trường.' },
+      { ref: 'Ch. 58', q: 'Phương pháp nhuộm đặc hiệu để phát hiện vi khuẩn Lao trên tiêu bản mô bệnh học', a: 'Nhuộm Ziehl-Neelsen (nhuộm kháng axit - acid-fast stain) thấy trực khuẩn màu đỏ hồng.', hint: 'Thành tế bào giàu lipid/axit mycolic.' },
+      { ref: 'Ch. 58', q: 'Biện pháp kiểm soát chính đối với Lao lợn tại trang trại', a: 'Loại bỏ nguồn độn chuồng nhiễm bẩn (mùn cưa), vệ sinh sát trùng (dùng chất sát trùng diệt mycobacteria) và kiểm soát chim/chuột.', hint: 'Không khuyến cáo điều trị kháng sinh.' }
+    ];
+
+    let batchSize = 5, sessionCards = [], currentIndex = 0, isFlipped = false, quizAnswered = false, quizCorrect = 0, quizPoints = 0;
+    function getScore() { return parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || '0', 10); }
+    function getStreak() { return parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || '0', 10); }
+    function saveStats(score, streak) {
+      localStorage.setItem(STORAGE_KEY_SCORE, String(score)); localStorage.setItem(STORAGE_KEY_STREAK, String(streak));
+      document.getElementById('global-score').textContent = score; document.getElementById('global-streak').textContent = streak;
+    }
+    function shuffle(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+    function showView(id) { ['setup','flashcard','quiz','result'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== id)); }
+    function renderBatchOptions() {
+      const presets = [5, 10, 15, 20, CARDS.length];
+      document.getElementById('batch-options').innerHTML = presets.map(size => {
+        const label = size === CARDS.length ? `Tất cả (${size} thẻ)` : `${size} thẻ`;
+        const active = batchSize === size;
+        return `<button onclick="setBatchSize(${size})" class="px-4 py-2 rounded-xl text-sm font-bold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-400'}">${label}</button>`;
+      }).join('');
+    }
+    function setBatchSize(size) { batchSize = size; renderBatchOptions(); }
+    function prepareSession() { sessionCards = shuffle(CARDS).slice(0, batchSize); currentIndex = 0; }
+    function startFlashcards() { prepareSession(); renderFlashcard(); showView('flashcard'); }
+    function renderFlashcard() {
+      const c = sessionCards[currentIndex];
+      document.getElementById('fc-counter').textContent = `Thẻ ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('fc-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('fc-ref-front').textContent = c.ref; document.getElementById('fc-ref-back').textContent = c.ref;
+      document.getElementById('fc-question').textContent = c.q; document.getElementById('fc-hint').textContent = c.hint; document.getElementById('fc-answer').textContent = c.a;
+      isFlipped = false; document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+    function flipCard() { isFlipped = !isFlipped; document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isFlipped); }
+    function nextCard() { currentIndex = (currentIndex + 1) % sessionCards.length; renderFlashcard(); }
+    function prevCard() { currentIndex = (currentIndex - 1 + sessionCards.length) % sessionCards.length; renderFlashcard(); }
+    function startQuiz() { prepareSession(); quizCorrect = 0; quizPoints = 0; renderQuiz(); showView('quiz'); }
+    function renderQuiz() {
+      quizAnswered = false; const c = sessionCards[currentIndex];
+      document.getElementById('qz-counter').textContent = `Câu ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('qz-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('qz-ref').textContent = c.ref; document.getElementById('qz-question').textContent = c.q;
+      const distractors = shuffle(CARDS.filter(x => x.a !== c.a)).slice(0, 3).map(x => x.a);
+      const opts = shuffle([c.a, ...distractors]);
+      document.getElementById('qz-options').innerHTML = opts.map((opt, idx) => `<button onclick="answerQuiz(this)" data-correct="${opt === c.a}" class="qz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white hover:border-emerald-400 transition flex items-start gap-3 text-sm sm:text-base font-medium"><span class="w-7 h-7 shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">${['A','B','C','D'][idx]}</span><span>${opt}</span></button>`).join('');
+      document.getElementById('qz-feedback').classList.add('hidden');
+      document.getElementById('qz-next-btn').classList.add('hidden');
+    }
+    function answerQuiz(btn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const isRight = btn.getAttribute('data-correct') === 'true';
+      let score = getScore(), streak = getStreak();
+      document.querySelectorAll('.qz-opt').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-correct') === 'true') b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else if (b === btn && !isRight) b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        else b.classList.add('opacity-50');
+      });
+      const fb = document.getElementById('qz-feedback');
+      if (isRight) {
+        streak += 1;
+        const pts = 10 + Math.min(streak * 2, 10);
+        score += pts;
+        quizCorrect += 1;
+        quizPoints += pts;
+        fb.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold';
+        fb.textContent = `✅ Chính xác! (+${pts} điểm)`;
+      } else {
+        streak = 0;
+        fb.className = 'rounded-2xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900 font-semibold';
+        fb.textContent = '❌ Chưa chính xác! Hãy xem đáp án màu xanh nhé.';
+      }
+      fb.classList.remove('hidden');
+      saveStats(score, streak);
+      const nextBtn = document.getElementById('qz-next-btn');
+      nextBtn.textContent = (currentIndex + 1 === sessionCards.length) ? 'Xem kết quả 🏆' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+    function nextQuizQuestion() {
+      if (currentIndex + 1 < sessionCards.length) {
+        currentIndex += 1;
+        renderQuiz();
+      } else {
+        document.getElementById('res-correct').textContent = `${quizCorrect}/${sessionCards.length}`;
+        document.getElementById('res-points').textContent = `+${quizPoints}`;
+        showView('result');
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      saveStats(getScore(), getStreak());
+      renderBatchOptions();
+    });
+  </script>
+</body>
+</html>

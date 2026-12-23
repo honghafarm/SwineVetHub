@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section I (Ch. 1–13) | Đấu Trường Thú Y</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.3s ease-out forwards; }
+    .btn-game {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+    }
+    .btn-game:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <!-- Header -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-sm font-bold text-slate-700 shadow-sm transition">
+        ← Trang chủ
+      </a>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Section I: Thực hành Thú y</h1>
+        <p class="text-xs text-slate-500 font-medium">Chương 1–13 • 65 Thẻ (5 thẻ/chương)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-amber-600">
+        ⭐ <span id="global-score">0</span>
+      </div>
+      <div class="bg-white/90 px-3 py-1.5 rounded-xl shadow-sm border border-slate-200 text-sm font-bold text-rose-500">
+        🔥 <span id="global-streak">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col">
+
+    <!-- VIEW: MODE & BATCH SIZE -->
+    <section id="view-setup" class="animate-pop bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 text-center space-y-6">
+      <div>
+        <div class="text-5xl mb-2">🩺</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Thực hành Thú y & An toàn sinh học</h2>
+        <p class="text-sm text-slate-500 mt-1">Chọn số lượng thẻ và chế độ học để bắt đầu ôn luyện.</p>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Số lượng thẻ mỗi lượt</div>
+        <div id="batch-options" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button onclick="startFlashcards()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">🃏</div>
+          <div class="font-bold text-lg">Lật Thẻ Học Tập</div>
+          <div class="text-sky-100 text-xs mt-1">Xem gợi ý, tự suy luận và lật thẻ xem đáp án chi tiết.</div>
+        </button>
+
+        <button onclick="startQuiz()" class="btn-game p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-left hover:brightness-110">
+          <div class="text-3xl mb-2">⚡</div>
+          <div class="font-bold text-lg">Đấu Trí Trắc Nghiệm</div>
+          <div class="text-emerald-100 text-xs mt-1">Chọn đáp án đúng trong 4 lựa chọn để tích điểm về Trang chủ!</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: FLASHCARD -->
+    <section id="view-flashcard" class="hidden animate-pop flex flex-col items-center space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="fc-counter">Thẻ 1 / 25</span>
+      </div>
+
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="fc-progress" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <div class="w-full perspective-1000 cursor-pointer" onclick="flipCard()">
+        <div id="flashcard-inner" class="relative w-full min-h-[300px] sm:min-h-[320px] transform-style-3d">
+          <!-- Front -->
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-sky-100 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600 bg-sky-50 px-3 py-1 rounded-full">Câu hỏi</span>
+              <span id="fc-ref-front" class="text-xs font-medium text-slate-400">Ch. 1</span>
+            </div>
+            <div id="fc-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs font-medium text-slate-400">
+              💡 Gợi ý: <span id="fc-hint" class="italic"></span>
+            </div>
+          </div>
+          <!-- Back -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-teal-500/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">Đáp án</span>
+    // 65 thẻ cốt lõi cho Section I (Ch. 1–13: mỗi chương đúng 5 thẻ)
+    const CARDS = [
+      // Ch. 1 (5 thẻ)
+      { ref: 'Ch. 1', q: '5 Vòng Tròn (Five Circles) trong đánh giá sức khỏe đàn lợn', a: 'Thứ tự từ tổng thể đến chi tiết: (1) Hồ sơ/dữ liệu & kết quả xét nghiệm → (2) Bên ngoài chuồng trại → (3) Bên trong chuồng → (4) Từng ô chuồng → (5) Từng cá thể lợn.', hint: 'Đi từ dữ liệu giấy tờ/điện tử đến khám trực tiếp từng con.' },
+      { ref: 'Ch. 1', q: 'Bậc thang bằng chứng cao nhất trong Y học thú y dựa trên bằng chứng (EBM)', a: 'Tổng quan hệ thống kèm phân tích gộp (Systematic reviews with meta-analysis).', hint: 'Tổng hợp định lượng từ nhiều thử nghiệm đối chứng ngẫu nhiên.' },
+      { ref: 'Ch. 1', q: 'Mô hình 5 yếu tố đầu vào sản xuất (Five Production Inputs Model)', a: 'Dinh dưỡng (Nutrition), Môi trường (Environment), Bệnh tật/Mầm bệnh (Disease), Di truyền (Genetics) và Quản lý (Management).', hint: 'Đánh giá toàn diện nguyên nhân gốc rễ ngoài mầm bệnh.' },
+      { ref: 'Ch. 1', q: 'Phân loại lợn bệnh A, B, C, E trong chương trình Chăm sóc cá thể (IPC)', a: 'A: cấp tính <24h; B: bệnh 1–2 ngày (sụt cân, lông xù); C: mạn tính gầy rộc; E: cần trợ tử nhân đạo.', hint: 'Phát hiện sớm ở mức A và B cho tỷ lệ điều trị thành công cao nhất.' },
+      { ref: 'Ch. 1', q: 'Sự khác biệt giữa nguyên nhân cần (Necessary cause) và nguyên nhân đủ (Sufficient cause)', a: 'Nguyên nhân cần phải có mặt để bệnh xảy ra (nhưng chưa chắc đủ gây bệnh lâm sàng); nguyên nhân đủ là tổ hợp yếu tố chắc chắn bùng phát bệnh.', hint: 'Đặc trưng của bệnh đa yếu tố trong chăn nuôi công nghiệp.' },
+
+      // Ch. 2 (5 thẻ)
+      { ref: 'Ch. 2', q: 'Thân nhiệt trực tràng bình thường của lợn cai sữa (9–18 kg) và lợn thịt đang lớn (27–45 kg)', a: 'Khoảng 39.0 – 39.3 °C (lợn vỗ béo khoảng 38.8 °C, dao động ±0.3 °C).', hint: 'Cao hơn thân nhiệt người khoảng 2 độ C.' },
+      { ref: 'Ch. 2', q: 'Nhịp thở và nhịp tim bình thường của lợn thịt đang lớn', a: 'Nhịp thở khoảng 25–40 lần/phút; nhịp tim khoảng 90–100 lần/phút (ở trạng thái nghỉ).', hint: 'Nhịp thở giảm dần khi lợn càng lớn tuổi.' },
+      { ref: 'Ch. 2', q: 'Lượng sữa non tối thiểu cần thiết cho mỗi lợn con sơ sinh trong 24 giờ đầu', a: 'Tối thiểu khoảng 300 g sữa non/con để đảm bảo năng lượng và miễn dịch thụ động.', hint: 'Kháng thể không qua nhau thai lợn.' },
+      { ref: 'Ch. 2', q: 'Chu kỳ động dục, thời gian mang thai và khoảng cách đẻ bình thường của lợn nái', a: 'Chu kỳ động dục: 18–24 ngày; mang thai: ~115 ngày (114–118); khoảng cách đẻ giữa các con: 15–22 phút.', hint: 'Nái thường lên giống trở lại 4–7 ngày sau cai sữa.' },
+      { ref: 'Ch. 2', q: 'Điểm thể trạng lý tưởng (BCS) của lợn nái trên thang 1–5 và độ dày mỡ lưng tương ứng', a: 'BCS 3 (lý tưởng), độ dày mỡ lưng khoảng 15–22 mm; sườn, hông không thấy bằng mắt nhưng sờ được khi ấn chắc tay.', hint: 'Đo khách quan bằng thước kẹp sow caliper.' },
+
+      // Ch. 3 (5 thẻ)
+      { ref: 'Ch. 3', q: 'Nguyên tắc phúc lợi động vật "5 Tự Do" (Five Freedoms) trong chăn nuôi lợn', a: 'Tự do khỏi: (1) Đói khát, (2) Khó chịu môi trường, (3) Đau đớn/bệnh tật, (4) Sợ hãi/căng thẳng, và (5) Thể hiện hành vi tự nhiên.', hint: 'Tiêu chuẩn quốc tế về phúc lợi vật nuôi.' },
+      { ref: 'Ch. 3', q: '5 Lĩnh vực (Five Domains Model) trong đánh giá phúc lợi động vật hiện đại', a: 'Dinh dưỡng, Môi trường vật lý, Sức khỏe, Tương tác hành vi và Trạng thái tinh thần (suy luận từ 4 lĩnh vực trước).', hint: 'Thay thế dần mô hình 5 Tự Do.' },
+      { ref: 'Ch. 3', q: 'Điểm cân bằng (point of balance) và điểm mù (blind spot) khi lùa lợn', a: 'Điểm cân bằng ở vai (đứng sau vai lợn đi tới, trước vai lợn lùi); điểm mù ngay phía sau đuôi.', hint: 'Nên tiếp cận góc 45–60° phía sau.' },
+      { ref: 'Ch. 3', q: 'Nguyên nhân chính gây chết lợn con theo mẹ trước cai sữa', a: 'Bị nái đè/giẫm (crushing), chiếm khoảng 70–80% tổng số lợn con chết trước cai sữa.', hint: 'Lợn con đói hoặc yếu có nguy cơ bị đè cao hơn.' },
+      { ref: 'Ch. 3', q: 'Phân biệt chỉ số dựa trên nguồn lực (resource-based) và dựa trên động vật (animal-based) trong kiểm toán phúc lợi', a: 'Nguồn lực là chỉ số dẫn dắt (mật độ, nước, thức ăn); động vật là chỉ số trễ (tỷ lệ chết, què, vết thương, hành vi).', hint: 'Cần kết hợp cả hai khi kiểm toán.' },
+
+      // Ch. 4 (5 thẻ)
+      { ref: 'Ch. 4', q: 'Độ nhạy (Sensitivity) của xét nghiệm chẩn đoán', a: 'Xác suất cho kết quả DƯƠNG TÍNH ở động vật thực sự mắc bệnh. Độ nhạy cao giúp hạn chế âm tính giả.', hint: 'Quan trọng nhất khi sàng lọc bệnh nguy hiểm như ASF, FMD.' },
+      { ref: 'Ch. 4', q: 'Độ đặc hiệu (Specificity) của xét nghiệm chẩn đoán', a: 'Xác suất cho kết quả ÂM TÍNH ở động vật thực sự khỏe mạnh. Độ đặc hiệu cao giúp hạn chế dương tính giả.', hint: 'Dùng để khẳng định chắc chắn một mẫu dương tính.' },
+      { ref: 'Ch. 4', q: 'Ý nghĩa của Giá trị tiên đoán dương (PPV) trong dịch tễ học', a: 'Xác suất một con lợn thực sự bị bệnh khi có kết quả xét nghiệm dương tính; phụ thuộc mạnh vào tỷ lệ lưu hành bệnh (prevalence).', hint: 'Khi tỷ lệ bệnh rất thấp, PPV cũng giảm mạnh.' },
+      { ref: 'Ch. 4', q: 'Giá trị tiên đoán âm (NPV) tăng hay giảm khi tỷ lệ lưu hành bệnh (prevalence) giảm?', a: 'NPV tăng lên gần 100% khi tỷ lệ lưu hành bệnh trong đàn rất thấp.', hint: 'Áp dụng tốt trong các trại đang ở trạng thái âm tính.' },
+      { ref: 'Ch. 4', q: 'Sự khác biệt giữa tỷ lệ hiện mắc (Prevalence) và tỷ lệ mới mắc (Incidence)', a: 'Prevalence đo tổng số ca bệnh đang có tại một thời điểm; Incidence đo số ca bệnh MỚI phát sinh trong một khoảng thời gian.', hint: 'Dịch cấp tính theo dõi Incidence rõ nhất.' },
+
+      // Ch. 5 (5 thẻ)
+      { ref: 'Ch. 5', q: 'Mục tiêu chính của việc mổ khám (necropsy) theo hệ thống trên lợn bệnh', a: 'Ghi nhận đầy đủ bệnh tích đại thể ở tất cả hệ cơ quan và thu thập đúng mẫu bệnh phẩm tươi lẫn mẫu cố định formalin 10%.', hint: 'Cần mổ lợn ở giai đoạn cấp tính.' },
+      { ref: 'Ch. 5', q: 'Tiêu chuẩn chọn lợn để mổ khám chẩn đoán bệnh chính xác nhất', a: 'Chọn lợn có triệu chứng điển hình của đàn, ở giai đoạn cấp tính (mới mắc) và CHƯA điều trị kháng sinh.', hint: 'Tránh chọn lợn còi mạn tính.' },
+      { ref: 'Ch. 5', q: 'Vì sao phải mở và kiểm tra đường hô hấp trên (xoang mũi, thanh quản, khí quản) khi mổ khám?', a: 'Để phát hiện teo xương xoăn mũi, xuất huyết/màng giả hoặc bọt khí phù phổi mà chỉ nhìn nhu mô phổi sẽ bỏ sót.', hint: 'Bắt buộc trong điều tra bệnh hô hấp (PRDC).' },
+      { ref: 'Ch. 5', q: 'Thứ tự mổ khám an toàn để tránh làm nhiễm bẩn mẫu vi sinh?', a: 'Lấy mẫu vô trùng các khoang kín/nội tạng sạch (não, khớp, máu, tim, lách) TRƯỚC khi mở đường tiêu hóa.', hint: 'Phân và dịch ruột chứa rất nhiều vi khuẩn ngoại nhiễm.' },
+      { ref: 'Ch. 5', q: 'Thao tác bắt buộc ngay sau khi hoàn tất mổ khám trên trại?', a: 'Thu gom, xử lý xác an toàn sinh học, vệ sinh sát trùng dụng cụ và khu vực mổ khám để không phát tán mầm bệnh.', hint: 'Tránh lây chéo sang các khu chuồng khác.' },
+
+      // Ch. 6 (5 thẻ)
+      { ref: 'Ch. 6', q: 'Tỷ lệ thể tích dung dịch formalin đệm trung tính 10% so với mẫu mô khi cố định bệnh phẩm', a: 'Tối thiểu 10:1 (10 phần formalin : 1 phần mô), với độ dày miếng mô không quá 0.5 – 1 cm.', hint: 'Giúp dung dịch ngấm đều và tránh tự phân hủy mô.' },
+      { ref: 'Ch. 6', q: 'Yêu cầu bảo quản mẫu tươi (gửi làm PCR, nuôi cấy vi khuẩn) khi vận chuyển đến phòng thí nghiệm', a: 'Giữ lạnh ở 2–8 °C (túi đá gel), KHÔNG làm đông đá nếu gửi nuôi cấy vi khuẩn nhạy cảm.', hint: 'Duy trì sự sống của vi khuẩn và tránh phân hủy RNA.' },
+      { ref: 'Ch. 6', q: 'Vì sao KHÔNG được để mẫu mô cố định trong formalin bị đông đá?', a: 'Nước đóng băng tạo tinh thể phá vỡ cấu trúc tế bào, làm hỏng hoàn toàn tiêu bản mô bệnh học.', hint: 'Giữ mẫu formalin ở nhiệt độ phòng.' },
+      { ref: 'Ch. 6', q: 'Nguyên tắc đóng gói mẫu bệnh phẩm gửi đi (triple packaging)', a: '3 lớp: (1) Vật chứa chính kín chống rò rỉ → (2) Vật chứa thứ cấp kèm giấy thấm → (3) Hộp ngoài chắc chắn có nhãn.', hint: 'Đảm bảo an toàn sinh học khi vận chuyển.' },
+      { ref: 'Ch. 6', q: 'Sai lệch thường gặp khi lấy mẫu máu xét nghiệm sinh hóa trên lợn', a: 'Hồng cầu lợn dễ vỡ (tan huyết) nếu hút/bơm mạnh; stress bắt giữ làm tăng bạch cầu trung tính giả tạo.', hint: 'Cần thao tác nhẹ nhàng và tách huyết thanh sớm.' },
+
+      // Ch. 7 (5 thẻ)
+      { ref: 'Ch. 7', q: 'Dịch miệng (Oral fluid) dùng để giám sát bệnh', a: 'Mẫu gộp cấp ô chuồng (pen-based aggregate sample) thu bằng dây cotton không tẩy trắng, rất hiệu quả để làm PCR/ELISA tầm soát PRRSV, IAV, PCV2.', hint: 'Tận dụng tập tính gặm nhai tự nhiên của lợn.' },
+      { ref: 'Ch. 7', q: 'Dịch xử lý (Processing fluid) thu thập ở trại nái', a: 'Dịch rỉ từ tinh hoàn và đuôi khi thiến/cắt đuôi lợn con (3–5 ngày tuổi), là mẫu gộp cực nhạy để giám sát PRRSV trong đàn nái.', hint: 'Mẫu thu thập không xâm lấn thêm.' },
+      { ref: 'Ch. 7', q: 'Mẫu dịch lưỡi (Tongue tip fluid) thường được thu thập từ đối tượng nào?', a: 'Lợn con chết lưu hoặc chết trước cai sữa, dùng làm mẫu gộp giám sát PRRSV rất hiệu quả tại phòng đẻ.', hint: 'Dễ thu thập khi đi kiểm tra lợn chết hàng ngày.' },
+      { ref: 'Ch. 7', q: 'Vị trí lấy máu tĩnh mạch phổ biến nhất ở lợn cai sữa và lợn thịt', a: 'Tĩnh mạch chủ trước (anterior vena cava) hoặc xoang tĩnh mạch mắt (orbital sinus).', hint: 'Nên cố định chắc chắn mõm lợn khi lấy máu.' },
+      { ref: 'Ch. 7', q: 'Mẫu gạc ngoáy hầu họng/mũi (nasal swab) phù hợp nhất để phát hiện virus nào ở giai đoạn cấp?', a: 'Virus Cúm lợn (IAV-S) trong vòng 3–5 ngày đầu sau khi nhiễm.', hint: 'Thời điểm virus bài thải mạnh qua đường mũi.' },
+
+      // Ch. 8 (5 thẻ)
+      { ref: 'Ch. 8', q: 'Ứng dụng chính của xét nghiệm PCR (Polymerase Chain Reaction) trong thú y lợn', a: 'Phát hiện trực tiếp vật chất di truyền (DNA/RNA) của mầm bệnh với độ nhạy và độ đặc hiệu rất cao.', hint: 'Cho biết mầm bệnh có đang hiện diện tại thời điểm lấy mẫu.' },
+      { ref: 'Ch. 8', q: 'Ý nghĩa của giá trị Ct (Cycle threshold) trong xét nghiệm Real-time PCR', a: 'Ct càng THẤP thì tải lượng mầm bệnh trong mẫu càng CAO; Ct cao thường phản ánh lượng mầm bệnh ít.', hint: 'Tỷ lệ nghịch với nồng độ DNA/RNA ban đầu.' },
+      { ref: 'Ch. 8', q: 'Xét nghiệm ELISA dùng để phát hiện thành phần nào và ý nghĩa thực tế?', a: 'Phát hiện kháng thể (hoặc kháng nguyên), giúp đánh giá tình trạng phơi nhiễm trước đó hoặc đáp ứng sau tiêm vaccine.', hint: 'Rẻ tiền và phù hợp chạy số lượng mẫu lớn.' },
+      { ref: 'Ch. 8', q: 'Mục đích của giải trình tự gen (Sequencing / NGS) đối với virus PRRSV', a: 'Xác định biến chủng (ORF5/RFLP/lineage), truy vết nguồn gốc dịch và theo dõi sự biến đổi/tái tổ hợp.', hint: 'Hữu ích khi dịch bùng phát lặp lại dù đã tiêm phòng.' },
+      { ref: 'Ch. 8', q: 'Khi nào cần dùng nhuộm hóa mô miễn dịch (IHC) hoặc lai tại chỗ (ISH)?', a: 'Khi cần chứng minh mầm bệnh (như PCV2, PRRSV) nằm TRỰC TIẾP bên trong tổn thương mô bệnh học.', hint: 'Tiêu chuẩn vàng khẳng định vai trò gây bệnh.' },
+
+      // Ch. 9 (5 thẻ)
+      { ref: 'Ch. 9', q: 'Nguyên tắc "All-In / All-Out" (Cùng vào - Cùng ra)', a: 'Quản lý đàn theo lứa tuổi đồng nhất kết hợp vệ sinh, sát trùng và trống chuồng nhằm cắt đứt lây truyền ngang từ lợn lớn sang lợn nhỏ.', hint: 'Tránh nuôi ghép lợn còi từ lứa trước.' },
+      { ref: 'Ch. 9', q: 'Vai trò của thời gian trống chuồng (downtime) sau khi vệ sinh sát trùng', a: 'Giúp chuồng khô ráo hoàn toàn và giảm tối đa mật độ mầm bệnh còn sót lại trước khi nhập đàn mới.', hint: 'Độ ẩm giúp nhiều mầm bệnh sống sót.' },
+      { ref: 'Ch. 9', q: 'Bước quan trọng NHẤT trước khi phun thuốc sát trùng chuồng trại là gì?', a: 'Rửa sạch hoàn toàn chất hữu cơ (phân, thức ăn thừa, dầu mỡ) bằng nước và chất tẩy rửa.', hint: 'Chất hữu cơ làm bất hoạt hầu hết thuốc sát trùng.' },
+      { ref: 'Ch. 9', q: 'Tác dụng của việc dùng nước nóng và để khô tự nhiên (hoặc sấy) sau khi rửa chuồng', a: 'Tăng hiệu quả tiêu diệt mầm bệnh bền vững (như trứng giun Ascaris, cầu trùng, PEDV, ASFV).', hint: 'Nhiệt độ cao + khô ráo làm bất hoạt nhanh virus.' },
+      { ref: 'Ch. 9', q: 'Mục tiêu quản lý vi khí hậu chuồng úm lợn con sơ sinh', a: 'Duy trì vùng ấm 32–35 °C cho lợn con trong khi khu vực lợn nái vẫn mát mẻ (~18–22 °C) để nái ăn tốt.', hint: 'Nhu cầu nhiệt của nái và con rất khác nhau.' },
+
+      // Ch. 10 (5 thẻ)
+      { ref: 'Ch. 10', q: 'Khái niệm Bioexclusion trong an toàn sinh học', a: 'Các biện pháp ngăn chặn mầm bệnh xâm nhập từ bên ngoài vào bên trong trang trại.', hint: 'Ngược lại với Biocontainment.' },
+      { ref: 'Ch. 10', q: 'Khái niệm Biocontainment trong an toàn sinh học', a: 'Các biện pháp ngăn chặn mầm bệnh đang có trong trại phát tán ra bên ngoài hoặc sang các khu chuồng khác.', hint: 'Áp dụng mạnh khi trại đang bùng phát dịch.' },
+      { ref: 'Ch. 10', q: 'Biện pháp hiệu quả nhất trong thứ bậc kiểm soát an toàn sinh học (Hierarchy of Controls)', a: 'Loại bỏ hoàn toàn mối nguy (Elimination), cao hơn thay thế, kiểm soát kỹ thuật và quy trình con người (SOP).', hint: 'Không để mầm bệnh tồn tại ngay từ đầu.' },
+      { ref: 'Ch. 10', q: 'Đường truyền lây cơ học (fomites) quan trọng nhất giữa các trang trại lợn', a: 'Phương tiện vận chuyển lợn, cám, dụng cụ nhiễm bẩn và con người (giày ủng, quần áo) không sát trùng đúng cách.', hint: 'Các vật vô tri mang mầm bệnh.' },
+      { ref: 'Ch. 10', q: 'Ưu điểm của hệ thống lọc khí (air filtration) cho trại nái', a: 'Giảm đáng kể nguy cơ xâm nhập qua đường không khí (aerosol) đối với PRRSV và Mycoplasma hyopneumoniae.', hint: 'Hiệu quả cao ở vùng mật độ chăn nuôi dày.' },
+
+      // Ch. 11 (5 thẻ)
+      { ref: 'Ch. 11', q: 'Sự khác biệt chính giữa vaccine nhược độc (MLV) và vaccine vô hoạt (killed)', a: 'MLV kích thích cả miễn dịch tế bào và thể dịch mạnh hơn nhưng có nguy cơ đảo ngược độc lực; vaccine vô hoạt an toàn hơn nhưng miễn dịch ngắn hơn.', hint: 'Liên quan đến việc mầm bệnh có còn nhân lên không.' },
+      { ref: 'Ch. 11', q: 'Hiện tượng cản trở miễn dịch mẹ truyền (MDA)', a: 'Kháng thể từ sữa non lợn mẹ trung hòa kháng nguyên vaccine tiêm cho lợn con quá sớm, làm giảm tạo miễn dịch chủ động.', hint: 'Cần chọn đúng thời điểm tiêm phòng.' },
+      { ref: 'Ch. 11', q: 'Mục đích của vaccine tự sản (autogenous vaccine)', a: 'Sản xuất từ chủng vi khuẩn/virus phân lập trực tiếp tại trại khi vaccine thương mại không khớp serotype/chủng.', hint: 'Thường dùng cho APP, S. suis, Glaesserella, E. coli.' },
+      { ref: 'Ch. 11', q: 'Nguyên tắc dây chuyền lạnh (cold chain) trong bảo quản vaccine', a: 'Duy trì nhiệt độ 2–8 °C liên tục từ nhà sản xuất đến lúc tiêm; tránh đông đá vaccine vô hoạt và tránh ánh nắng trực tiếp.', hint: 'Đông đá làm hỏng tá dược của vaccine vô hoạt.' },
+      { ref: 'Ch. 11', q: 'Thế nào là khái niệm miễn dịch cộng đồng (herd immunity) trong trại lợn?', a: 'Tỷ lệ cá thể có miễn dịch đủ cao để cắt đứt hoặc làm chậm tốc độ lây truyền mầm bệnh trong toàn đàn.', hint: 'Giúp ổn định đàn nái và bảo vệ lợn con.' },
+
+      // Ch. 12 (5 thẻ)
+      { ref: 'Ch. 12', q: 'Nguyên tắc sử dụng kháng sinh có trách nhiệm (Antimicrobial Stewardship)', a: 'Dùng đúng thuốc, đúng liều, đúng thời gian, đúng đường dùng dựa trên chẩn đoán chính xác và kháng sinh đồ.', hint: 'Hạn chế kháng kháng sinh và bảo vệ sức khỏe cộng đồng.' },
+      { ref: 'Ch. 12', q: 'Vai trò của thời gian ngừng thuốc (withdrawal time) trước khi xuất bán lợn', a: 'Đảm bảo dư lượng kháng sinh/thuốc thú y trong thịt và nội tạng giảm xuống dưới ngưỡng an toàn tối đa (MRL).', hint: 'Bắt buộc để đảm bảo an toàn thực phẩm.' },
+      { ref: 'Ch. 12', q: 'Sự khác biệt giữa kháng sinh diệt khuẩn (bactericidal) và kìm khuẩn (bacteriostatic)', a: 'Diệt khuẩn giết trực tiếp vi khuẩn (Beta-lactam, Fluoroquinolone); kìm khuẩn ức chế sinh trưởng để hệ miễn dịch tiêu diệt (Tetracycline, Macrolide).', hint: 'Lợn suy giảm miễn dịch ưu tiên thuốc diệt khuẩn.' },
+      { ref: 'Ch. 12', q: 'Ý nghĩa của giá trị MIC (Minimum Inhibitory Concentration) trong kháng sinh đồ', a: 'Nồng độ kháng sinh thấp nhất có thể ức chế sự phát triển nhìn thấy được của vi khuẩn trong ống nghiệm.', hint: 'MIC càng thấp thì vi khuẩn càng nhạy cảm.' },
+      { ref: 'Ch. 12', q: 'Vì sao KHÔNG nên dùng kháng sinh để điều trị các bệnh do virus như PRRSV hay PEDV?', a: 'Kháng sinh không có tác dụng trên virus; dùng bừa bãi chỉ làm tăng chi phí và thúc đẩy kháng thuốc (chỉ dùng kiểm soát vi khuẩn kế phát).', hint: 'Virus không có cấu trúc tế bào đích của kháng sinh.' },
+
+      // Ch. 13 (5 thẻ)
+      { ref: 'Ch. 13', q: 'Chiến lược an toàn sinh học khi nhập lợn hậu bị mới vào trại', a: 'Cách ly (isolation) và xét nghiệm kiểm tra trước khi cho tiếp xúc/thích nghi (acclimation) với đàn nái nền.', hint: 'Ngăn mầm bệnh lạ và ổn định miễn dịch.' },
+      { ref: 'Ch. 13', q: 'Tầm quan trọng của an toàn thực phẩm theo tiếp cận Một Sức Khỏe (One Health)', a: 'Bác sĩ thú y bảo vệ người tiêu dùng khỏi mối nguy sinh học (Salmonella, S. suis), hóa học (tồn dư thuốc) và vật lý (kim gãy).', hint: 'Một con lợn thịt phục vụ hàng trăm người tiêu dùng.' },
+      { ref: 'Ch. 13', q: 'Mối nguy vật lý nghiêm trọng nhất cần phòng tránh khi tiêm phòng/điều trị cho lợn', a: 'Gãy kim tiêm (needle breakage) còn sót lại trong cơ thịt; phải dùng kim chất lượng tốt, đánh dấu ngay lợn nghi gãy kim.', hint: 'Bắt buộc báo cáo với nhà máy giết mổ.' },
+      { ref: 'Ch. 13', q: 'Mục tiêu chính của việc giám sát dịch tễ chủ động (active surveillance)', a: 'Chủ động lấy mẫu định kỳ để phát hiện sớm sự xâm nhập của mầm bệnh trước khi bùng phát lâm sàng nặng.', hint: 'Phổ biến nhất là dùng mẫu oral fluid và processing fluid.' },
+      { ref: 'Ch. 13', q: 'Vai trò của việc cách ly, kiểm tra tinh dịch (boar stud biosecurity) tại trại đực giống', a: 'Ngăn chặn truyền lây trực tiếp PRRSV, ASFV và các mầm bệnh qua tinh dịch đến hàng trăm/nghìn nái.', hint: 'Một con đực có thể ảnh hưởng toàn hệ thống.' }
+    ];
+
+    let batchSize = 5;
+    let sessionCards = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let quizAnswered = false;
+    let quizCorrect = 0;
+    let quizPoints = 0;
+
+    function getScore() { return parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || '0', 10); }
+    function getStreak() { return parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || '0', 10); }
+    function saveStats(score, streak) {
+      localStorage.setItem(STORAGE_KEY_SCORE, String(score));
+      localStorage.setItem(STORAGE_KEY_STREAK, String(streak));
+      document.getElementById('global-score').textContent = score;
+      document.getElementById('global-streak').textContent = streak;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showView(id) {
+      ['setup', 'flashcard', 'quiz', 'result'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function renderBatchOptions() {
+      const presets = [5, 10, 15, 20, CARDS.length];
+      document.getElementById('batch-options').innerHTML = presets.map(size => {
+        const label = size === CARDS.length ? `Tất cả (${size} thẻ)` : `${size} thẻ`;
+        const active = batchSize === size;
+        return `<button onclick="setBatchSize(${size})" class="px-4 py-2 rounded-xl text-sm font-bold border transition ${
+          active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-teal-400'
+        }">${label}</button>`;
+      }).join('');
+    }
+
+    function setBatchSize(size) {
+      batchSize = size;
+      renderBatchOptions();
+    }
+
+    function prepareSession() {
+      sessionCards = shuffle(CARDS).slice(0, batchSize);
+      currentIndex = 0;
+    }
+
+    // Flashcards
+    function startFlashcards() {
+      prepareSession();
+      renderFlashcard();
+      showView('flashcard');
+    }
+
+    function renderFlashcard() {
+      const c = sessionCards[currentIndex];
+      document.getElementById('fc-counter').textContent = `Thẻ ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('fc-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('fc-ref-front').textContent = c.ref;
+      document.getElementById('fc-ref-back').textContent = c.ref;
+      document.getElementById('fc-question').textContent = c.q;
+      document.getElementById('fc-hint').textContent = c.hint;
+      document.getElementById('fc-answer').textContent = c.a;
+      isFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isFlipped);
+    }
+
+    function nextCard() {
+      currentIndex = (currentIndex + 1) % sessionCards.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      currentIndex = (currentIndex - 1 + sessionCards.length) % sessionCards.length;
+      renderFlashcard();
+    }
+
+    // Quiz (auto-generates 3 distractors from other cards)
+    function startQuiz() {
+      prepareSession();
+      quizCorrect = 0;
+      quizPoints = 0;
+      renderQuiz();
+      showView('quiz');
+    }
+
+    function renderQuiz() {
+      quizAnswered = false;
+      const c = sessionCards[currentIndex];
+      document.getElementById('qz-counter').textContent = `Câu ${currentIndex + 1} / ${sessionCards.length}`;
+      document.getElementById('qz-progress').style.width = `${((currentIndex + 1) / sessionCards.length) * 100}%`;
+      document.getElementById('qz-ref').textContent = c.ref;
+      document.getElementById('qz-question').textContent = c.q;
+
+      const distractors = shuffle(CARDS.filter(x => x.a !== c.a)).slice(0, 3).map(x => x.a);
+      const opts = shuffle([c.a, ...distractors]);
+
+      document.getElementById('qz-options').innerHTML = opts.map((opt, idx) => `
+        <button onclick="answerQuiz(this)" data-correct="${opt === c.a}" class="qz-opt w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white hover:border-teal-400 transition flex items-start gap-3 text-sm sm:text-base font-medium">
+          <span class="w-7 h-7 shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">${['A','B','C','D'][idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('qz-feedback').classList.add('hidden');
+      document.getElementById('qz-next-btn').classList.add('hidden');
+    }
+
+    function answerQuiz(btn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const isRight = btn.getAttribute('data-correct') === 'true';
+      let score = getScore();
+      let streak = getStreak();
+
+      document.querySelectorAll('.qz-opt').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-correct') === 'true') {
+          b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        } else if (b === btn && !isRight) {
+          b.className = 'qz-opt w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm sm:text-base font-semibold';
+        } else {
+          b.classList.add('opacity-50');
+        }
+      });
+
+      const fb = document.getElementById('qz-feedback');
+      if (isRight) {
+        streak += 1;
+        const pts = 10 + Math.min(streak * 2, 10);
+        score += pts;
+        quizCorrect += 1;
+        quizPoints += pts;
+        fb.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold';
+        fb.textContent = `✅ Chính xác! (+${pts} điểm)`;
+      } else {
+        streak = 0;
+        fb.className = 'rounded-2xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900 font-semibold';
+        fb.textContent = '❌ Chưa chính xác! Hãy xem đáp án màu xanh nhé.';
+      }
+      fb.classList.remove('hidden');
+      saveStats(score, streak);
+
+      const nextBtn = document.getElementById('qz-next-btn');
+      nextBtn.textContent = (currentIndex + 1 === sessionCards.length) ? 'Xem kết quả 🏆' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentIndex + 1 < sessionCards.length) {
+        currentIndex += 1;
+        renderQuiz();
+      } else {
+        document.getElementById('res-correct').textContent = `${quizCorrect}/${sessionCards.length}`;
+        document.getElementById('res-points').textContent = `+${quizPoints}`;
+        showView('result');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      saveStats(getScore(), getStreak());
+      renderBatchOptions();
+    });
+  </script>
+</body>
+</html>
