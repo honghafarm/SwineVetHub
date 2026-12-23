@@ -121,6 +121,68 @@
           <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-teal-500/40 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-3 py-1 rounded-full">Đáp án</span>
+              <span id="fc-ref-back" class="text-xs font-medium text-slate-400">Ch. 1</span>
+            </div>
+            <div id="fc-answer" class="text-base sm:text-lg font-bold text-emerald-300 leading-relaxed text-center my-4"></div>
+            <div class="text-center text-xs text-slate-400">Chạm lại để xem mặt trước</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center justify-between gap-3">
+        <button onclick="prevCard()" class="btn-game flex-1 py-3 rounded-2xl bg-white border border-slate-200 font-bold text-slate-700">← Trước</button>
+        <button onclick="flipCard()" class="btn-game py-3 px-6 rounded-2xl bg-sky-500 text-white font-bold">Lật 🔄</button>
+        <button onclick="nextCard()" class="btn-game flex-1 py-3 rounded-2xl bg-teal-600 text-white font-bold">Tiếp →</button>
+      </div>
+    </section>
+
+    <!-- VIEW: QUIZ -->
+    <section id="view-quiz" class="hidden animate-pop space-y-5">
+      <div class="w-full flex items-center justify-between text-sm font-semibold text-slate-600">
+        <button onclick="showView('setup')" class="text-slate-500 hover:text-slate-800">← Đổi chế độ</button>
+        <span id="qz-counter">Câu 1 / 5</span>
+      </div>
+      <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden shadow-inner">
+        <div id="qz-progress" class="h-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-300" style="width: 10%"></div>
+      </div>
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Trắc nghiệm nhanh</span>
+          <span id="qz-ref" class="text-xs font-medium text-slate-400">Ch. 1</span>
+        </div>
+        <h3 id="qz-question" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h3>
+        <div id="qz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="qz-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+        <div class="flex justify-end">
+          <button id="qz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-game py-3 px-6 rounded-2xl bg-slate-900 text-white font-bold">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULT -->
+    <section id="view-result" class="hidden animate-pop max-w-md mx-auto w-full bg-white rounded-3xl p-8 shadow-xl border border-slate-100 text-center space-y-5">
+      <div class="text-6xl">🏆</div>
+      <h2 class="text-2xl font-extrabold text-slate-900">Hoàn Thành Lượt Học!</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Đúng</div>
+          <div id="res-correct" class="text-3xl font-extrabold text-emerald-600 mt-1">0/5</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+          <div class="text-xs font-bold text-amber-700 uppercase">Điểm cộng</div>
+          <div id="res-points" class="text-3xl font-extrabold text-amber-600 mt-1">+0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="startQuiz()" class="btn-game py-3 rounded-2xl bg-sky-600 text-white font-bold">Chơi lại lượt mới 🔄</button>
+        <a href="index.html" class="btn-game py-3 rounded-2xl bg-slate-100 text-slate-800 font-bold">Về Trang chủ</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_SCORE = 'swine_vet_global_score';
+    const STORAGE_KEY_STREAK = 'swine_vet_global_streak';
     // 65 thẻ cốt lõi cho Section I (Ch. 1–13: mỗi chương đúng 5 thẻ)
     const CARDS = [
       // Ch. 1 (5 thẻ)
